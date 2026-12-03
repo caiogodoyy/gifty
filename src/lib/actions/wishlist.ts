@@ -51,8 +51,18 @@ export async function updateItem(itemId: string, formData: FormData) {
 
 export async function deleteItem(itemId: string) {
   const user = await requireUser();
-  await db.delete(reservations).where(eq(reservations.itemId, itemId)); // sem FK enforcement garantido
-  await db.delete(items).where(and(eq(items.id, itemId), eq(items.userId, user.id)));
+  // Só o dono apaga: confere a posse antes de mexer na reserva (senão qualquer um cancelaria reservas alheias).
+  const [own] = await db
+    .select({ id: items.id })
+    .from(items)
+    .where(and(eq(items.id, itemId), eq(items.userId, user.id)))
+    .limit(1);
+  if (!own) return;
+  // Exclusão definitiva: apaga a reserva (sem FK enforcement garantido) e o item.
+  await db.batch([
+    db.delete(reservations).where(eq(reservations.itemId, itemId)),
+    db.delete(items).where(and(eq(items.id, itemId), eq(items.userId, user.id))),
+  ]);
   revalidatePath("/wishlist");
 }
 
