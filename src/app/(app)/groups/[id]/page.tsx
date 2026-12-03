@@ -10,6 +10,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
 import { ChevronRight } from "@/components/Icons";
+import { CopyButton } from "@/components/CopyButton";
 
 export default async function GroupPage({ params }: { params: { id: string } }) {
   const user = await requireUser();
@@ -58,9 +59,10 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
       {isOwner && (
         <section className="card space-y-3">
           <h2 className="font-semibold">Código de convite</h2>
-          <p className="select-all rounded-xl bg-sage-100 px-4 py-3 text-center font-mono text-xl tracking-widest">
-            {group.inviteCode}
-          </p>
+          <div className="relative rounded-xl bg-sage-100 px-12 py-3 text-center">
+            <p className="select-all font-mono text-xl tracking-widest">{group.inviteCode}</p>
+            <CopyButton text={group.inviteCode} className="absolute right-2 top-1/2 -translate-y-1/2" />
+          </div>
           <form action={regenerateCode.bind(null, group.id)}>
             <ConfirmButton message="Regerar o código invalida o antigo. Continuar?" className="btn-ghost">
               Regerar código

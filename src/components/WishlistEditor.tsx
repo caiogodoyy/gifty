@@ -1,9 +1,14 @@
+"use client";
+
+import { useCallback, useState } from "react";
 import { addItem, deleteItem, updateItem } from "@/lib/actions/wishlist";
 import { ConfirmButton } from "./ConfirmButton";
 import { SubmitButton } from "./SubmitButton";
 import { ImageField } from "./ImageField";
 import { ItemThumb } from "./ItemThumb";
-import { ExternalIcon } from "./Icons";
+import { Modal } from "./Modal";
+import { FloatingBar, FloatingButton } from "./Nav";
+import { ExternalIcon, PlusIcon } from "./Icons";
 
 type Item = { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
 
@@ -20,18 +25,39 @@ function Fields({ item }: { item?: Item }) {
   );
 }
 
-export function AddItemForm() {
+/** Botão flutuante "+ Desejo" que abre o formulário de novo item em um popup. */
+export function AddItemButton() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   return (
-    <form action={addItem} className="card space-y-3">
-      <h2 className="text-lg font-bold">Novo desejo</h2>
-      <Fields />
-      <SubmitButton>Adicionar</SubmitButton>
-    </form>
+    <>
+      <FloatingBar>
+        <FloatingButton onClick={() => setOpen(true)}>
+          <PlusIcon className="h-5 w-5" /> Desejo
+        </FloatingButton>
+      </FloatingBar>
+      {open && (
+        <Modal title="Novo desejo" onClose={close}>
+          <form
+            action={async (fd) => {
+              await addItem(fd);
+              close();
+            }}
+            className="space-y-3"
+          >
+            <Fields />
+            <SubmitButton>Adicionar</SubmitButton>
+          </form>
+        </Modal>
+      )}
+    </>
   );
 }
 
 /** Lista do próprio usuário: nunca mostra nem consulta reservas. */
 export function EditableItem({ item }: { item: Item }) {
+  const [editing, setEditing] = useState(false);
+  const close = useCallback(() => setEditing(false), []);
   return (
     <li className="card">
       <div className="flex gap-3">
@@ -46,16 +72,34 @@ export function EditableItem({ item }: { item: Item }) {
           )}
         </div>
       </div>
-      <details className="mt-3 border-t border-cream-200 pt-2">
-        <summary className="cursor-pointer text-sm text-terracotta-600">Editar</summary>
-        <form action={updateItem.bind(null, item.id)} className="mt-3 space-y-3">
-          <Fields item={item} />
-          <SubmitButton>Salvar alterações</SubmitButton>
-        </form>
-        <form action={deleteItem.bind(null, item.id)} className="mt-3">
-          <ConfirmButton message="Remover este item?">Remover desejo</ConfirmButton>
-        </form>
-      </details>
+      <div className="mt-3 border-t border-cream-200 pt-2">
+        <button type="button" onClick={() => setEditing(true)} className="text-sm text-terracotta-600">
+          Editar
+        </button>
+      </div>
+      {/* O formulário só é montado ao abrir, sempre a partir dos dados atuais do item. */}
+      {editing && (
+        <Modal title="Editar desejo" onClose={close}>
+          <form
+            action={async (fd) => {
+              await updateItem(item.id, fd);
+              close();
+            }}
+            className="space-y-3"
+          >
+            <Fields item={item} />
+            <SubmitButton>Salvar alterações</SubmitButton>
+          </form>
+          <form
+            action={async () => {
+              await deleteItem(item.id);
+              close();
+            }}
+          >
+            <ConfirmButton message="Remover este item?">Remover desejo</ConfirmButton>
+          </form>
+        </Modal>
+      )}
     </li>
   );
 }

@@ -3,12 +3,11 @@ import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { groupMembers, groups, users, MAX_GROUPS } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { CreateGroupBox, JoinGroupBox } from "@/components/GroupForms";
+import { CreateGroupBox, GroupActionButtons, JoinGroupBox } from "@/components/GroupForms";
 import { AvatarStack } from "@/components/Avatar";
-import { ChevronRight, PlusIcon } from "@/components/Icons";
-import { FloatingAction } from "@/components/Nav";
+import { ChevronRight } from "@/components/Icons";
 
-export default async function GroupsPage({ searchParams }: { searchParams: { novo?: string } }) {
+export default async function GroupsPage() {
   const user = await requireUser();
   const mine = await db
     .select({ id: groups.id, name: groups.name, ownerId: groups.ownerId })
@@ -27,8 +26,6 @@ export default async function GroupsPage({ searchParams }: { searchParams: { nov
   const peopleOf = new Map<string, { name: string; emoji: string | null }[]>();
   for (const p of people) peopleOf.set(p.groupId, [...(peopleOf.get(p.groupId) ?? []), { name: p.name, emoji: p.emoji }]);
 
-  const canAdd = mine.length < MAX_GROUPS;
-  const showBoxes = mine.length === 0 || (canAdd && searchParams.novo === "1");
 
   return (
     <>
@@ -63,18 +60,14 @@ export default async function GroupsPage({ searchParams }: { searchParams: { nov
         <p className="text-sm text-ink-soft">Você atingiu o limite de {MAX_GROUPS} grupos.</p>
       )}
 
-      {showBoxes && (
+      {mine.length === 0 && (
         <div className="space-y-4">
           <CreateGroupBox />
           <JoinGroupBox />
         </div>
       )}
 
-      {mine.length > 0 && canAdd && (
-        <FloatingAction href={showBoxes ? "/groups" : "/groups?novo=1"}>
-          {showBoxes ? "Fechar" : (<><PlusIcon className="h-5 w-5" /> Novo grupo</>)}
-        </FloatingAction>
-      )}
+      {mine.length > 0 && mine.length < MAX_GROUPS && <GroupActionButtons />}
     </>
   );
 }

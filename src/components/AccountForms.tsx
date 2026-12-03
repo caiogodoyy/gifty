@@ -17,7 +17,7 @@ export function AccountForms({ name, email }: { name: string; email: string }) {
 
   return (
     <>
-      <form action={accAction} className="card space-y-4">
+      <form action={accAction} className="space-y-4 border-t border-cream-200 pt-4">
         <h2 className="font-semibold">Dados da conta</h2>
         <label className="block space-y-1 text-sm">
           <span className="text-ink-soft">Nome</span>
@@ -41,7 +41,7 @@ export function AccountForms({ name, email }: { name: string; email: string }) {
         </div>
       </form>
 
-      <form action={pwAction} className="card space-y-4">
+      <form action={pwAction} className="space-y-4 border-t border-cream-200 pt-4">
         <h2 className="font-semibold">Alterar senha</h2>
         <input className="input" type="password" name="currentPassword" placeholder="Senha atual" autoComplete="current-password" required />
         <input

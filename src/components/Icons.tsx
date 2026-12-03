@@ -46,3 +46,9 @@ export const LogoutIcon = ({ className }: P) => (
 export const ImageIcon = ({ className }: P) => (
   <svg {...base} className={className}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.800" /><path d="m4 18 5-5 4 4 3-3 4 4" /></svg>
 );
+export const CopyIcon = ({ className }: P) => (
+  <svg {...base} className={className}><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></svg>
+);
+export const CheckIcon = ({ className }: P) => (
+  <svg {...base} className={className}><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
+);

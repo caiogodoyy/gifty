@@ -4,8 +4,8 @@ import { setAvatarEmoji } from "@/lib/actions/profile";
 /** Escolha de avatar: só emojis da lista fixa (nenhuma imagem é aceita). */
 export function EmojiPicker({ current }: { current: string | null }) {
   return (
-    <section className="card space-y-3">
-      <h2 className="text-lg font-bold">Avatar</h2>
+    <section className="space-y-3">
+      <h2 className="font-semibold">Avatar</h2>
       <div className="flex flex-wrap gap-2">
         <form action={setAvatarEmoji.bind(null, "")}>
           <button type="submit" aria-label="Usar inicial do nome" className={`h-10 rounded-full px-3 text-sm ${!current ? "bg-terracotta-600 text-white" : "bg-cream-100"}`}>

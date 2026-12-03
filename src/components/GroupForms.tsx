@@ -1,35 +1,82 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { useFormState } from "react-dom";
 import { SubmitButton } from "./SubmitButton";
+import { Modal } from "./Modal";
+import { FloatingBar, FloatingButton } from "./Nav";
+import { PlusIcon } from "./Icons";
 import { createGroup, joinGroup } from "@/lib/actions/groups";
 
-export function CreateGroupBox() {
+// Em caso de sucesso as actions redirecionam para o grupo; erros aparecem no próprio formulário.
+
+function CreateGroupForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const [state, action] = useFormState(createGroup, undefined);
   return (
-    <form action={action} className="card space-y-3">
-      <div>
-        <h3 className="font-semibold">Criar grupo</h3>
-        <p className="text-sm text-ink-soft">Você recebe um código para convidar os outros.</p>
-      </div>
-      <input className="input" name="name" placeholder="Ex: Natal Família Silva" maxLength={60} required />
+    <form action={action} className="space-y-3">
+      <p className="text-sm text-ink-soft">Você recebe um código para convidar os outros.</p>
+      <input className="input" name="name" placeholder="Ex: Natal Família Silva" maxLength={60} required autoFocus={autoFocus} />
       {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
       <SubmitButton>Criar grupo</SubmitButton>
     </form>
   );
 }
 
-export function JoinGroupBox() {
+function JoinGroupForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const [state, action] = useFormState(joinGroup, undefined);
   return (
-    <form action={action} className="card space-y-3">
-      <div>
-        <h3 className="font-semibold">Entrar em um grupo</h3>
-        <p className="text-sm text-ink-soft">Cole o código de convite que você recebeu.</p>
-      </div>
-      <input className="input uppercase" name="code" placeholder="SILVA-8821" required />
+    <form action={action} className="space-y-3">
+      <p className="text-sm text-ink-soft">Cole o código de convite que você recebeu.</p>
+      <input className="input uppercase" name="code" placeholder="SILVA-8821" required autoFocus={autoFocus} />
       {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
       <SubmitButton>Entrar</SubmitButton>
     </form>
+  );
+}
+
+/** Caixas inline, usadas quando o usuário ainda não tem grupos. */
+export function CreateGroupBox() {
+  return (
+    <div className="card space-y-2">
+      <h3 className="font-semibold">Criar grupo</h3>
+      <CreateGroupForm />
+    </div>
+  );
+}
+
+export function JoinGroupBox() {
+  return (
+    <div className="card space-y-2">
+      <h3 className="font-semibold">Entrar em um grupo</h3>
+      <JoinGroupForm />
+    </div>
+  );
+}
+
+/** Botões flutuantes "Entrar em grupo" e "+ Criar grupo", cada um abrindo seu popup. */
+export function GroupActionButtons() {
+  const [open, setOpen] = useState<"create" | "join" | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  return (
+    <>
+      <FloatingBar>
+        <FloatingButton variant="secondary" onClick={() => setOpen("join")}>
+          Entrar em grupo
+        </FloatingButton>
+        <FloatingButton onClick={() => setOpen("create")}>
+          <PlusIcon className="h-5 w-5" /> Criar grupo
+        </FloatingButton>
+      </FloatingBar>
+      {open === "create" && (
+        <Modal title="Criar grupo" onClose={close}>
+          <CreateGroupForm autoFocus />
+        </Modal>
+      )}
+      {open === "join" && (
+        <Modal title="Entrar em um grupo" onClose={close}>
+          <JoinGroupForm autoFocus />
+        </Modal>
+      )}
+    </>
   );
 }

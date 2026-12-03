@@ -38,18 +38,36 @@ export function BottomNav() {
   );
 }
 
-/** Botão flutuante de ação (ex.: "+ Novo grupo"), acima da barra inferior. */
-export function FloatingAction({ href, children }: { href: string; children: React.ReactNode }) {
+/** Área fixa para botões flutuantes de ação, acima da barra inferior. */
+export function FloatingBar({ children }: { children: React.ReactNode }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-10">
-      <div className="mx-auto flex max-w-md justify-end px-4">
-        <Link
-          href={href}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-terracotta-600 px-5 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-terracotta-700"
-        >
-          {children}
-        </Link>
-      </div>
+      <div className="mx-auto flex max-w-md justify-end gap-2 px-4">{children}</div>
     </div>
+  );
+}
+
+/** Botão flutuante (ex.: "+ Desejo", "+ Criar grupo"); use dentro de `FloatingBar`. */
+export function FloatingButton({
+  onClick,
+  variant = "primary",
+  children,
+}: {
+  onClick: () => void;
+  variant?: "primary" | "secondary";
+  children: React.ReactNode;
+}) {
+  const colors =
+    variant === "primary"
+      ? "bg-terracotta-600 text-white hover:bg-terracotta-700"
+      : "border border-terracotta-200 bg-white text-terracotta-700 hover:bg-terracotta-50";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium shadow-lg transition ${colors}`}
+    >
+      {children}
+    </button>
   );
 }
