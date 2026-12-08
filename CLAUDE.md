@@ -21,6 +21,7 @@
 - `npm run build` / `npm run start` — build e serve de produção
 - `npm run lint` — apenas checagem de tipos (`tsc --noEmit`), sem ESLint
 - `npm test` — `vitest run`
+- `npm run test:coverage` — testes com cobertura (`coverage/lcov.info`, config em `vitest.config.ts`)
 
 ## Variáveis de Ambiente
 | Variável | Descrição |
@@ -96,6 +97,12 @@ src/
 - Consultas Drizzle diretamente nas páginas (Server Components) e nas actions; não há camada de repositório.
 - Estilo com Tailwind e classes utilitárias próprias em `globals.css` (`card`, `btn-ghost`, paleta `sage`). Componentes cliente são só os que precisam de interatividade (`"use client"`).
 - Testes ficam ao lado do código (`*.test.ts`); `drawSecretSanta` e `lib/resetToken.ts` são cobertos.
+
+## Qualidade e Segurança (CI)
+- `.github/workflows/sonar.yml` — push na `main` e PRs: tipos, testes com cobertura e SonarQube Cloud (`sonar-project.properties`; organização `caiogodoyy`, projeto `caiogodoyy_gifty`). Exige o segredo `SONAR_TOKEN` no GitHub e "Automatic Analysis" desativada no Sonar.
+- `.github/workflows/codeql.yml` — CodeQL (código e workflows) em push, PRs e semanalmente.
+- `.github/dependabot.yml` — atualizações semanais de npm (sem major) e GitHub Actions.
+- CodeQL e Sonar são gratuitos enquanto o repositório for público (o Sonar tem limite de linhas em projetos privados).
 
 ## Deploy
 Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverComponentsExternalPackages`.
