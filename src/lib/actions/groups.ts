@@ -109,6 +109,8 @@ export async function leaveGroup(groupId: string) {
   const [group] = await db.select().from(groups).where(eq(groups.id, groupId)).limit(1);
   if (!group) redirect("/groups");
   if (group.ownerId === user.id) throw new Error("O criador não pode sair; delete o grupo.");
+  // quem não é membro não pode apagar o sorteio do grupo
+  if (!(await groupIdsOf(user.id)).includes(groupId)) redirect("/groups");
   await db.batch([
     db.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, user.id))),
     db.delete(secretSanta).where(eq(secretSanta.groupId, groupId)), // sorteio deixa de valer

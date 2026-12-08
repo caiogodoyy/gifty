@@ -11,6 +11,8 @@ import { hashToken, newResetToken } from "@/lib/resetToken";
 import { appUrl, sendMail } from "@/lib/mail";
 
 const RESET_MINUTES = 60;
+// hash sem senha correspondente conhecida; precisa ter os 60 caracteres do bcrypt, senão a comparação retorna na hora
+const FAKE_HASH = `$2a$10$${"invalid".repeat(7)}inva`;
 
 export type FormState = { error?: string } | undefined;
 
@@ -40,7 +42,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   // compara sempre, para não vazar a existência do e-mail pelo tempo de resposta
-  const hash = user?.passwordHash ?? "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidi";
+  const hash = user?.passwordHash ?? FAKE_HASH;
   const ok = await bcrypt.compare(password, hash);
   if (!user || !ok) return { error: "E-mail ou senha incorretos." };
 
