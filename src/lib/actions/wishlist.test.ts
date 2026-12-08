@@ -1,0 +1,105 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/db";
+import { items, reservations } from "@/db/schema";
+import { createTables, form, loginAs, makeGroup, makeUser, resetData } from "@/test/db";
+import { addItem, cancelReservation, deleteItem, reserveItem, updateItem } from "./wishlist";
+
+const allItems = () => db.select().from(items);
+const allReservations = () => db.select().from(reservations);
+
+async function itemOfAna() {
+  await loginAs("ana");
+  await addItem(form({ name: "Livro" }));
+  const [item] = await allItems();
+  return item.id;
+}
+
+beforeAll(createTables);
+beforeEach(async () => {
+  await resetData();
+  for (const id of ["ana", "bia", "caio", "fora"]) await makeUser(id);
+  await makeGroup("familia", "caio", ["ana", "bia"]);
+});
+
+describe("itens da lista", () => {
+  it("exige login", async () => {
+    await expect(addItem(form({ name: "Livro" }))).rejects.toThrow("REDIRECT:/login");
+  });
+
+  it("completa o protocolo dos links e limita o tamanho dos campos", async () => {
+    await loginAs("ana");
+    await addItem(form({ name: "x".repeat(200), url: "loja.com/p", image: "http://img.com/a.png" }));
+    const [item] = await allItems();
+    expect(item.name).toHaveLength(120);
+    expect(item.url).toBe("https://loja.com/p");
+    expect(item.imageUrl).toBe("http://img.com/a.png");
+  });
+
+  it("descarta links inválidos e ignora item sem nome", async () => {
+    await loginAs("ana");
+    await addItem(form({ name: "  " }));
+    await addItem(form({ name: "Livro", url: "http://", image: "http://" }));
+    const list = await allItems();
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ url: null, imageUrl: null });
+  });
+
+  it("só o dono edita ou apaga, e apagar remove a reserva", async () => {
+    const id = await itemOfAna();
+    await loginAs("bia");
+    await reserveItem(id);
+    await updateItem(id, form({ name: "Invadido" }));
+    await deleteItem(id);
+    expect((await allItems())[0].name).toBe("Livro");
+    expect(await allReservations()).toHaveLength(1);
+
+    await loginAs("ana");
+    await updateItem(id, form({ name: "" }));
+    await updateItem(id, form({ name: "Livro novo" }));
+    expect((await allItems())[0].name).toBe("Livro novo");
+    await deleteItem(id);
+    expect(await allItems()).toHaveLength(0);
+    expect(await allReservations()).toHaveLength(0);
+  });
+});
+
+describe("reserva secreta", () => {
+  it("não permite reservar o próprio item nem item de quem não é do grupo", async () => {
+    const id = await itemOfAna();
+    await reserveItem(id);
+    await loginAs("fora");
+    await reserveItem(id);
+    await reserveItem("inexistente");
+    expect(await allReservations()).toHaveLength(0);
+  });
+
+  it("mantém só a primeira reserva do item", async () => {
+    const id = await itemOfAna();
+    await loginAs("bia");
+    await reserveItem(id);
+    await loginAs("caio");
+    await reserveItem(id);
+    expect(await allReservations()).toMatchObject([{ itemId: id, reservedBy: "bia" }]);
+  });
+
+  it("não deixa terceiros nem o dono do item cancelarem", async () => {
+    const id = await itemOfAna();
+    await loginAs("bia");
+    await reserveItem(id);
+    for (const intruder of ["ana", "fora"]) {
+      await loginAs(intruder);
+      await cancelReservation(id);
+    }
+    expect(await allReservations()).toHaveLength(1);
+  });
+
+  it.each(["bia", "caio"])("permite o cancelamento por %s (quem reservou ou criador)", async (who) => {
+    const id = await itemOfAna();
+    await loginAs("bia");
+    await reserveItem(id);
+    await loginAs(who);
+    await cancelReservation(id);
+    await cancelReservation(id); // sem reserva: nada acontece
+    expect(await allReservations()).toHaveLength(0);
+  });
+});
