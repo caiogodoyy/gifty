@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { Modal } from "./Modal";
 import { FloatingBar, FloatingButton } from "./Nav";
@@ -20,12 +19,13 @@ function useInitialFocus(enabled: boolean) {
 }
 
 function CreateGroupForm({ autoFocus = false }: { autoFocus?: boolean }) {
-  const [state, action] = useFormState(createGroup, undefined);
+  const [state, action] = useActionState(createGroup, undefined);
+  const [name, setName] = useState(""); // controlado para não ser limpo quando há erro
   const inputRef = useInitialFocus(autoFocus);
   return (
     <form action={action} className="space-y-3">
       <p className="text-sm text-ink-soft">Você recebe um código para convidar os outros.</p>
-      <input className="input" name="name" placeholder="Ex: Natal Família Silva" maxLength={60} required ref={inputRef} />
+      <input className="input" name="name" placeholder="Ex: Natal Família Silva" maxLength={60} required ref={inputRef} value={name} onChange={(e) => setName(e.target.value)} />
       {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
       <SubmitButton>Criar grupo</SubmitButton>
     </form>
@@ -33,12 +33,13 @@ function CreateGroupForm({ autoFocus = false }: { autoFocus?: boolean }) {
 }
 
 function JoinGroupForm({ autoFocus = false }: { autoFocus?: boolean }) {
-  const [state, action] = useFormState(joinGroup, undefined);
+  const [state, action] = useActionState(joinGroup, undefined);
+  const [code, setCode] = useState(""); // controlado para não ser limpo quando há erro
   const inputRef = useInitialFocus(autoFocus);
   return (
     <form action={action} className="space-y-3">
       <p className="text-sm text-ink-soft">Cole o código de convite que você recebeu.</p>
-      <input className="input uppercase" name="code" placeholder="SILVA-8821" required ref={inputRef} />
+      <input className="input uppercase" name="code" placeholder="SILVA-8821" required ref={inputRef} value={code} onChange={(e) => setCode(e.target.value)} />
       {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
       <SubmitButton>Entrar</SubmitButton>
     </form>

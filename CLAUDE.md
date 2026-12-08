@@ -6,7 +6,7 @@
 **Gifty** é um app web em português (pt-BR) de listas de presentes em grupo (família e amigos) com **reserva secreta** e **amigo secreto**. Quem ganha o presente nunca vê o que foi reservado por outros. O app foi pensado para rodar 100% nos planos gratuitos da Vercel e do Turso.
 
 ## Stack
-- Next.js 14 (App Router, Server Components, Server Actions) + React 18
+- Next.js 16 (App Router, Server Components, Server Actions, Turbopack) + React 19 (Node >= 20.9)
 - Tailwind CSS 3
 - Turso (LibSQL) + Drizzle ORM (`dialect: "turso"`; em dev local use `file:local.db`)
 - Auth própria: bcryptjs (cost 10) + JWT HS256 (`jose`) em cookie httpOnly
@@ -73,7 +73,7 @@ src/
 │   ├── secretSanta.ts     drawSecretSanta: embaralhamento Fisher-Yates + ciclo único
 │   ├── secretSanta.test.ts testes do sorteio
 │   └── actions/           Server Actions ("use server"): auth, profile, groups, wishlist
-├── middleware.ts          protege /groups, /wishlist, /profile, /help; redireciona /login e /register se logado; /forgot-password e /reset-password são públicas
+├── proxy.ts               (antigo middleware) protege /groups, /wishlist, /profile, /help; redireciona /login e /register se logado; /forgot-password e /reset-password são públicas
 ├── components/            formulários, Nav, Modal, MemberItem, SecretSantaForm, ConfirmButton etc.
 └── app/
     ├── page.tsx, login/, register/, forgot-password/, reset-password/ (públicas)
@@ -87,16 +87,16 @@ src/
 4. **Senhas:** só existem como hash bcrypt; nunca registre senhas ou tokens de reset em texto claro (no banco só o SHA-256 do token).
 5. **Login:** `bcrypt.compare` roda sempre (hash falso se o e-mail não existe) para evitar enumeração por tempo; mensagem de erro genérica. Não há rate limit.
 6. **Cookie:** httpOnly, `sameSite: lax`, `secure` em produção.
-7. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no middleware (edge).
+7. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
 
 ## Convenções de Código
 - Textos de UI, mensagens de erro e comentários em **português**.
-- Server Actions de formulário com estado seguem `(_: FormState, formData) => Promise<FormState>` (`FormState = { error?: string } | undefined`) e são usadas com `useFormState`; ações de botão recebem ids via `.bind(null, id)`.
+- Server Actions de formulário com estado seguem `(_: FormState, formData) => Promise<FormState>` (`FormState = { error?: string } | undefined`) e são usadas com `useActionState`; `cookies()`, `params` e `searchParams` são assíncronos. O React 19 limpa o formulário após cada envio: campos que devem sobreviver a um erro precisam ser controlados; ações de botão recebem ids via `.bind(null, id)`.
 - Operações multi-tabela usam `db.batch([...])`. Não confie em FK/cascade: o código apaga dependentes explicitamente (ex.: `deleteItem` apaga a reserva, `deleteGroup` apaga sorteio e membros).
 - Após mutações, chame `revalidatePath`.
 - Consultas Drizzle diretamente nas páginas (Server Components) e nas actions; não há camada de repositório.
 - Estilo com Tailwind e classes utilitárias próprias em `globals.css` (`card`, `btn-ghost`, paleta `sage`). Componentes cliente são só os que precisam de interatividade (`"use client"`).
-- Testes ficam ao lado do código (`*.test.ts`) e cobrem a lógica de servidor (`lib/`, actions, acesso, middleware). `src/test/setup.ts` cria um banco `file:` temporário por arquivo (nunca o do `.env`) e simula as APIs do Next; helpers em `src/test/db.ts`. A interface (`.tsx`) não entra na cobertura (`vitest.config.ts` e `sonar.coverage.exclusions`).
+- Testes ficam ao lado do código (`*.test.ts`) e cobrem a lógica de servidor (`lib/`, actions, acesso, proxy). `src/test/setup.ts` cria um banco `file:` temporário por arquivo (nunca o do `.env`) e simula as APIs do Next; helpers em `src/test/db.ts`. A interface (`.tsx`) não entra na cobertura (`vitest.config.ts` e `sonar.coverage.exclusions`).
 
 ## Qualidade e Segurança (CI)
 - `.github/workflows/sonar.yml` — push na `main` e PRs: tipos, testes com cobertura e SonarQube Cloud (`sonar-project.properties`; organização `caiogodoyy`, projeto `caiogodoyy_gifty`). Exige o segredo `SONAR_TOKEN` no GitHub e "Automatic Analysis" desativada no Sonar.
@@ -105,4 +105,4 @@ src/
 - CodeQL e Sonar são gratuitos enquanto o repositório for público (o Sonar tem limite de linhas em projetos privados).
 
 ## Deploy
-Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverComponentsExternalPackages`.
+Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverExternalPackages`.

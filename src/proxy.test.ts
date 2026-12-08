@@ -1,15 +1,15 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { COOKIE_NAME, signToken, verifyToken } from "@/lib/jwt";
-import { middleware } from "./middleware";
+import { proxy } from "./proxy";
 
 async function visit(path: string, token?: string) {
   const headers = token ? { cookie: `${COOKIE_NAME}=${token}` } : undefined;
-  const response = await middleware(new NextRequest(`http://localhost${path}`, { headers }));
+  const response = await proxy(new NextRequest(`http://localhost${path}`, { headers }));
   return response.headers.get("location")?.replace("http://localhost", "") ?? null;
 }
 
-describe("middleware", () => {
+describe("proxy", () => {
   it("manda visitante para o login nas páginas protegidas", async () => {
     expect(await visit("/groups")).toBe("/login");
     expect(await visit("/wishlist", "token-falso")).toBe("/login");

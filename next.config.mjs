@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { serverComponentsExternalPackages: ["@libsql/client", "bcryptjs"] },
+  serverExternalPackages: ["@libsql/client", "bcryptjs"],
+  // não deixa o Next gerar nem alterar AGENTS.md
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 export default nextConfig;
