@@ -1,4 +1,5 @@
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// os trechos do domínio não aceitam ponto, o que evita backtracking super-linear
+export const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
 
 export const PASSWORD_RULES = [
   { id: "len", label: "Mínimo de 8 caracteres", test: (p: string) => p.length >= 8 },

@@ -96,7 +96,7 @@ src/
 - Após mutações, chame `revalidatePath`.
 - Consultas Drizzle diretamente nas páginas (Server Components) e nas actions; não há camada de repositório.
 - Estilo com Tailwind e classes utilitárias próprias em `globals.css` (`card`, `btn-ghost`, paleta `sage`). Componentes cliente são só os que precisam de interatividade (`"use client"`).
-- Testes ficam ao lado do código (`*.test.ts`); `drawSecretSanta` e `lib/resetToken.ts` são cobertos.
+- Testes ficam ao lado do código (`*.test.ts`); `drawSecretSanta`, `lib/resetToken.ts` e `EMAIL_RE` são cobertos.
 
 ## Qualidade e Segurança (CI)
 - `.github/workflows/sonar.yml` — push na `main` e PRs: tipos, testes com cobertura e SonarQube Cloud (`sonar-project.properties`; organização `caiogodoyy`, projeto `caiogodoyy_gifty`). Exige o segredo `SONAR_TOKEN` no GitHub e "Automatic Analysis" desativada no Sonar.

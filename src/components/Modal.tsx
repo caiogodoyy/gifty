@@ -21,15 +21,14 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-4">
+      {/* clique fora da caixa; teclado e leitor de tela usam o X ou Esc */}
+      <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClose} className="absolute inset-0 cursor-default" />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="card max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto shadow-xl"
+        className="card relative max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-bold">{title}</h2>
