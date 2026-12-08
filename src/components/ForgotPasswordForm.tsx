@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { PageBack } from "./PageBack";
 import { forgotPassword } from "@/lib/actions/auth";
 import { EMAIL_RE } from "@/lib/validation";
 
 export function ForgotPasswordForm() {
-  const [state, action] = useFormState(forgotPassword, undefined);
+  const [state, action] = useActionState(forgotPassword, undefined);
   const [email, setEmail] = useState("");
 
   return (

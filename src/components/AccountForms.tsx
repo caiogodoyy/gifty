@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { changePassword, updateAccount } from "@/lib/actions/profile";
 import { EMAIL_RE, PASSWORD_RULES, passwordValid } from "@/lib/validation";
 
 export function AccountForms({ name, email }: { name: string; email: string }) {
-  const [accState, accAction] = useFormState(updateAccount, undefined);
-  const [pwState, pwAction] = useFormState(changePassword, undefined);
+  const [accState, accAction] = useActionState(updateAccount, undefined);
+  const [pwState, pwAction] = useActionState(changePassword, undefined);
   const [newName, setNewName] = useState(name);
   const [newEmail, setNewEmail] = useState(email);
   const [newPassword, setNewPassword] = useState("");

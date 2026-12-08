@@ -8,7 +8,8 @@ import { users } from "@/db/schema";
 import { COOKIE_NAME, SESSION_SECONDS, signToken, verifyToken } from "./jwt";
 
 export async function createSession(userId: string) {
-  cookies().set(COOKIE_NAME, await signToken(userId), {
+  const jar = await cookies();
+  jar.set(COOKIE_NAME, await signToken(userId), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -17,12 +18,12 @@ export async function createSession(userId: string) {
   });
 }
 
-export function destroySession() {
-  cookies().delete(COOKIE_NAME);
+export async function destroySession() {
+  (await cookies()).delete(COOKIE_NAME);
 }
 
 export const getCurrentUser = cache(async () => {
-  const userId = await verifyToken(cookies().get(COOKIE_NAME)?.value);
+  const userId = await verifyToken((await cookies()).get(COOKIE_NAME)?.value);
   if (!userId) return null;
   const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   return user ?? null;

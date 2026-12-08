@@ -17,7 +17,7 @@ const jar = vi.hoisted(() => new Map<string, string>());
 vi.mock("server-only", () => ({}));
 vi.mock("react", () => ({ cache: <T>(fn: T) => fn }));
 vi.mock("next/headers", () => ({
-  cookies: () => ({
+  cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name)! } : undefined),
     set: (name: string, value: string) => jar.set(name, value),
     delete: (name: string) => jar.delete(name),

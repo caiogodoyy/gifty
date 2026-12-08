@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { resetPassword } from "@/lib/actions/auth";
 import { PASSWORD_RULES, passwordValid } from "@/lib/validation";
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const [state, action] = useFormState(resetPassword, undefined);
+  const [state, action] = useActionState(resetPassword, undefined);
   const [password, setPassword] = useState("");
 
   return (

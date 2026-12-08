@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { updateProfile } from "@/lib/actions/profile";
 
@@ -9,7 +8,7 @@ type P = { shirtSize: string | null; pantsSize: string | null; shoeSize: string 
 
 /** Formulário de medidas; `onSaved` é chamado após salvar com sucesso (ex.: fechar o popup). */
 export function ProfileForm({ profile, onSaved }: { profile: P; onSaved?: () => void }) {
-  const [state, action] = useFormState(updateProfile, undefined);
+  const [state, action] = useActionState(updateProfile, undefined);
   const saved = state !== undefined && !state?.error;
   useEffect(() => {
     if (saved) onSaved?.();

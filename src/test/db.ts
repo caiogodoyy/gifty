@@ -19,7 +19,7 @@ export async function createTables() {
 }
 
 export async function resetData() {
-  destroySession();
+  await destroySession();
   const { passwordResets, secretSanta, reservations, items, groupMembers, groups, users } = schema;
   for (const table of [passwordResets, secretSanta, reservations, items, groupMembers, groups, users]) {
     await db.delete(table);

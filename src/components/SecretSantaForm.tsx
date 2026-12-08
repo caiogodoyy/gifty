@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useCallback, useState } from "react";
 import { ConfirmButton } from "./ConfirmButton";
 import { SubmitButton } from "./SubmitButton";
 import { Modal } from "./Modal";
@@ -18,8 +17,8 @@ type Props = {
 export function SecretSantaForm({ groupId, isOwner, members, receiverName }: Props) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const [drawState, drawAction] = useFormState(drawSecretSantaAction.bind(null, groupId), undefined);
-  const [endState, endAction] = useFormState(endSecretSantaAction.bind(null, groupId), undefined);
+  const [drawState, drawAction] = useActionState(drawSecretSantaAction.bind(null, groupId), undefined);
+  const [endState, endAction] = useActionState(endSecretSantaAction.bind(null, groupId), undefined);
 
   const drawn = receiverName !== null;
   const error = drawState?.error ?? endState?.error;

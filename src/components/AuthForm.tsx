@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { login, register } from "@/lib/actions/auth";
 import { EMAIL_RE, PASSWORD_RULES, passwordValid } from "@/lib/validation";
 
 export function AuthForm({ mode, notice }: { mode: "login" | "register"; notice?: string }) {
-  const [state, action] = useFormState(mode === "login" ? login : register, undefined);
+  const [state, action] = useActionState(mode === "login" ? login : register, undefined);
   const isLogin = mode === "login";
+  // campos controlados: o React 19 limpa os demais após cada envio, mesmo com erro
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
@@ -19,7 +20,7 @@ export function AuthForm({ mode, notice }: { mode: "login" | "register"; notice?
   return (
     <form action={action} className="card space-y-4">
       <h1 className="text-2xl font-bold">{isLogin ? "Entrar" : "Criar conta"}</h1>
-      {!isLogin && <input className="input" name="name" placeholder="Seu nome" autoComplete="name" required />}
+      {!isLogin && <input className="input" name="name" placeholder="Seu nome" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />}
       <div>
         <input
           className={`input ${!isLogin && emailTouched && email && !emailOk ? "border-red-400" : ""}`}

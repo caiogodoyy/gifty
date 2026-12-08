@@ -12,7 +12,8 @@ import { PageBack } from "@/components/PageBack";
 import { ChevronRight } from "@/components/Icons";
 import { CopyButton } from "@/components/CopyButton";
 
-export default async function GroupPage({ params }: { params: { id: string } }) {
+export default async function GroupPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await requireUser();
   const [membership] = await db
     .select()

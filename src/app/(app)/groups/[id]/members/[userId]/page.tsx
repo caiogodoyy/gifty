@@ -10,7 +10,8 @@ import { SizeChips } from "@/components/SizeChips";
 import { GiftIcon } from "@/components/Icons";
 import { MemberItem } from "@/components/MemberItem";
 
-export default async function MemberPage({ params }: { params: { id: string; userId: string } }) {
+export default async function MemberPage(props: { params: Promise<{ id: string; userId: string }> }) {
+  const params = await props.params;
   const viewer = await requireUser();
   if (params.userId === viewer.id) redirect("/wishlist"); // dono nunca vê reservas
 
