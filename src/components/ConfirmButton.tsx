@@ -22,7 +22,7 @@ export function ConfirmButton({
         if (!confirm(message)) e.preventDefault();
       }}
     >
-      {children}
+      {pending ? "Aguarde…" : children}
     </button>
   );
 }

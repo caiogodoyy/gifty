@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import { SubmitButton } from "./SubmitButton";
+import { PageBack } from "./PageBack";
 import { forgotPassword } from "@/lib/actions/auth";
 import { EMAIL_RE } from "@/lib/validation";
 
@@ -28,9 +28,9 @@ export function ForgotPasswordForm() {
       {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
       {state?.ok && <p className="text-sm text-sage-700">{state.ok}</p>}
       <SubmitButton disabled={!EMAIL_RE.test(email.trim())} className="btn w-full">Enviar link</SubmitButton>
-      <p className="text-center text-sm text-ink-soft">
-        <Link href="/login" className="underline">Voltar para o login</Link>
-      </p>
+      <div className="text-center">
+        <PageBack href="/login" label="Login" />
+      </div>
     </form>
   );
 }
