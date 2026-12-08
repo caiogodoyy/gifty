@@ -20,8 +20,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     };
   }, [onClose]);
 
+  // !mt-0: o `space-y-*` do contêiner deixaria uma faixa sem escurecimento no topo
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/50 p-4">
+    <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center overscroll-contain bg-black/50 p-4">
       {/* clique fora da caixa; teclado e leitor de tela usam o X ou Esc */}
       <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClose} className="absolute inset-0 cursor-default" />
       <div

@@ -20,7 +20,7 @@ export function EditProfileButton({ name, email, emoji }: { name: string; email:
         <Modal title="Editar Perfil" onClose={close}>
           <div className="space-y-4">
             <EmojiPicker current={emoji} />
-            <AccountForms key={`${name}|${email}`} name={name} email={email} />
+            <AccountForms name={name} email={email} />
           </div>
         </Modal>
       )}
