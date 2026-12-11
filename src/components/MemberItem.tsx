@@ -1,4 +1,5 @@
-import { cancelReservation, reserveItem } from "@/lib/actions/wishlist";
+import { cancelReservation } from "@/lib/actions/wishlist";
+import { ReserveForm } from "./ReserveForm";
 import { SubmitButton } from "./SubmitButton";
 import { ItemThumb } from "./ItemThumb";
 import { ExternalIcon } from "./Icons";
@@ -34,9 +35,7 @@ export function MemberItem({ item, reservedByName, reservedByMe, canCancel }: Pr
               </a>
             ) : <span />}
             {!reserved && (
-              <form action={reserveItem.bind(null, item.id)}>
-                <SubmitButton className="btn !px-4 !py-1.5">Reservar</SubmitButton>
-              </form>
+              <ReserveForm itemId={item.id} />
             )}
             {reserved && canCancel && (
               <form action={cancelReservation.bind(null, item.id)}>

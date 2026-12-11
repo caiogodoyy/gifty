@@ -47,7 +47,7 @@ describe("itens da lista", () => {
   it("só o dono edita ou apaga, e apagar remove a reserva", async () => {
     const id = await itemOfAna();
     await loginAs("bia");
-    await reserveItem(id);
+    await reserveItem(id, undefined);
     await updateItem(id, form({ name: "Invadido" }));
     await deleteItem(id);
     expect((await allItems())[0].name).toBe("Livro");
@@ -66,26 +66,26 @@ describe("itens da lista", () => {
 describe("reserva secreta", () => {
   it("não permite reservar o próprio item nem item de quem não é do grupo", async () => {
     const id = await itemOfAna();
-    await reserveItem(id);
+    await reserveItem(id, undefined);
     await loginAs("fora");
-    await reserveItem(id);
-    await reserveItem("inexistente");
+    await reserveItem(id, undefined);
+    await reserveItem("inexistente", undefined);
     expect(await allReservations()).toHaveLength(0);
   });
 
   it("mantém só a primeira reserva do item", async () => {
     const id = await itemOfAna();
     await loginAs("bia");
-    await reserveItem(id);
+    await reserveItem(id, undefined);
     await loginAs("caio");
-    await reserveItem(id);
+    expect(await reserveItem(id, undefined)).toEqual({ error: "Este item já foi reservado por outra pessoa." });
     expect(await allReservations()).toMatchObject([{ itemId: id, reservedBy: "bia" }]);
   });
 
   it("não deixa terceiros nem o dono do item cancelarem", async () => {
     const id = await itemOfAna();
     await loginAs("bia");
-    await reserveItem(id);
+    await reserveItem(id, undefined);
     for (const intruder of ["ana", "fora"]) {
       await loginAs(intruder);
       await cancelReservation(id);
@@ -96,7 +96,7 @@ describe("reserva secreta", () => {
   it.each(["bia", "caio"])("permite o cancelamento por %s (quem reservou ou criador)", async (who) => {
     const id = await itemOfAna();
     await loginAs("bia");
-    await reserveItem(id);
+    await reserveItem(id, undefined);
     await loginAs(who);
     await cancelReservation(id);
     await cancelReservation(id); // sem reserva: nada acontece

@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { items, reservations } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { isAdminOver, sharesGroup } from "@/lib/access";
+import type { FormState } from "./auth";
 
 function parse(formData: FormData) {
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
@@ -66,13 +67,19 @@ export async function deleteItem(itemId: string) {
   revalidatePath("/wishlist");
 }
 
-export async function reserveItem(itemId: string) {
+export async function reserveItem(itemId: string, _: FormState): Promise<FormState> {
   const user = await requireUser();
   const [item] = await db.select().from(items).where(eq(items.id, itemId)).limit(1);
   if (!item || item.userId === user.id) return; // dono não reserva o próprio item
   if (!(await sharesGroup(user.id, item.userId))) return;
-  await db.insert(reservations).values({ itemId, reservedBy: user.id }).onConflictDoNothing();
+  // A PK (itemId) garante uma única reserva; sem linha inserida, outra pessoa foi mais rápida.
+  const inserted = await db
+    .insert(reservations)
+    .values({ itemId, reservedBy: user.id })
+    .onConflictDoNothing()
+    .returning({ itemId: reservations.itemId });
   revalidatePath(`/groups`, "layout");
+  if (inserted.length === 0) return { error: "Este item já foi reservado por outra pessoa." };
 }
 
 export async function cancelReservation(itemId: string) {
