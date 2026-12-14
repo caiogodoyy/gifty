@@ -44,7 +44,7 @@ function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: For
           onChange={() => setInvalid(false)}
           aria-required="true"
           aria-invalid={invalid}
-          maxLength={120}
+          maxLength={70}
         />
       </label>
       <label className="field">

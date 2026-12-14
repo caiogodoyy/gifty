@@ -30,7 +30,7 @@ describe("itens da lista", () => {
     await loginAs("ana");
     await addItem(form({ name: "x".repeat(200), url: "loja.com/p", image: "http://img.com/a.png" }));
     const [item] = await allItems();
-    expect(item.name).toHaveLength(120);
+    expect(item.name).toHaveLength(70);
     expect(item.url).toBe("https://loja.com/p");
     expect(item.imageUrl).toBe("http://img.com/a.png");
   });

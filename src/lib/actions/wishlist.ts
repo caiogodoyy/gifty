@@ -10,7 +10,7 @@ import type { FormState } from "./auth";
 
 function parse(formData: FormData) {
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
-  const name = get("name", 120);
+  const name = get("name", 70);
   const description = get("description", 500) || null;
   let url: string | null = get("url", 500) || null;
   if (url) {
