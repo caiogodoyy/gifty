@@ -38,10 +38,17 @@ function Indicator() {
 
   if (!loading) return null;
   return (
-    <div role="status" aria-label="Carregando" className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
-      <div className="h-1 overflow-hidden bg-outline">
-        <div className="nav-progress h-full w-1/3 bg-primary" />
-      </div>
+    <div role="status" aria-label="Carregando">
+      <ProgressBar />
+    </div>
+  );
+}
+
+/** Barra animada no topo da tela. */
+export function ProgressBar() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-outline">
+      <div className="nav-progress h-full w-1/3 bg-primary" />
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function ExpandableText({ text }: { text: string }) {
 
   return (
     <div className="w-full text-body-sm">
-      <p ref={ref} className={`whitespace-pre-line break-words text-ink-soft ${expanded ? "" : "line-clamp-2"}`}>
+      <p ref={ref} className={`select-text whitespace-pre-line break-words text-ink-soft ${expanded ? "" : "line-clamp-2"}`}>
         {text}
       </p>
       {truncated && (
