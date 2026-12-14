@@ -8,31 +8,19 @@ import { groupMembers, groups, MAX_GROUPS, secretSanta, users } from "@/db/schem
 import { requireUser } from "@/lib/auth";
 import { drawSecretSanta } from "@/lib/secretSanta";
 import { groupIdsOf } from "@/lib/access";
+import { makeCode } from "@/lib/inviteCode";
 import type { FormState } from "./auth";
 
 const LIMIT_ERROR = `Você já participa de ${MAX_GROUPS} grupos. Saia de um para entrar em outro.`;
 
-function makeCode(name: string) {
-  const prefix =
-    name
-      .normalize("NFD")
-      .replace(/[^\p{L}\s]/gu, "")
-      .replace(/\p{M}/gu, "")
-      .toUpperCase()
-      .split(/\s+/)
-      .filter((w) => w.length > 2)
-      .pop()
-      ?.slice(0, 8) || "GIFTY";
-  return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
-}
-
 async function uniqueCode(name: string) {
-  for (let i = 0; i < 10; i++) {
-    const code = makeCode(name);
+  for (let i = 0; i < 20; i++) {
+    // após várias colisões com as letras do nome, passa a sortear as letras
+    const code = makeCode(name, i >= 10);
     const [hit] = await db.select({ id: groups.id }).from(groups).where(eq(groups.inviteCode, code)).limit(1);
     if (!hit) return code;
   }
-  return `GIFTY-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  throw new Error("Não foi possível gerar um código de convite.");
 }
 
 async function requireOwner(groupId: string) {

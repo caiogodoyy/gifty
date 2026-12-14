@@ -36,7 +36,7 @@ describe("criar e entrar em grupos", () => {
     await loginAs("nova");
     await expect(createGroup(undefined, form({ name: "Natal da Família Gonçalves" }))).rejects.toThrow("REDIRECT:/groups/");
     const [group] = await db.select().from(groups).where(eq(groups.ownerId, "nova"));
-    expect(group.inviteCode).toMatch(/^GONCALVE-\d{4}$/);
+    expect(group.inviteCode).toMatch(/^GON-\d{4}$/);
     expect(await db.select().from(groupMembers).where(eq(groupMembers.userId, "nova"))).toHaveLength(1);
   });
 

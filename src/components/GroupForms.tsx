@@ -6,6 +6,7 @@ import { Modal } from "./Modal";
 import { FloatingBar, FloatingButton } from "./Nav";
 import { ErrorAlert } from "./Alerts";
 import { PlusIcon } from "./Icons";
+import { CODE_LENGTH, formatCode } from "@/lib/inviteCode";
 import { createGroup, joinGroup } from "@/lib/actions/groups";
 
 // Em caso de sucesso as actions redirecionam para o grupo; erros aparecem no próprio formulário.
@@ -44,9 +45,20 @@ function JoinGroupForm({ popup = false }: { popup?: boolean }) {
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
       <label className="field">
         <span className="field-label">Código</span>
-        <input className="input uppercase" name="code" placeholder="Ex.: SILVA-8821" required ref={inputRef} value={code} onChange={(e) => setCode(e.target.value)} />
+        <input
+          className="input uppercase"
+          name="code"
+          placeholder="ABC-1234"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          required
+          ref={inputRef}
+          value={code}
+          onChange={(e) => setCode(formatCode(e.target.value, code))}
+        />
       </label>
-      <SubmitButton className={`w-full ${popup ? "btn" : "btn-secondary"}`}>{popup ? "Entrar no grupo" : "Entrar em um grupo"}</SubmitButton>
+      <SubmitButton disabled={code.length < CODE_LENGTH} className={`w-full ${popup ? "btn" : "btn-secondary"}`}>{popup ? "Entrar no grupo" : "Entrar em um grupo"}</SubmitButton>
     </form>
   );
 }
