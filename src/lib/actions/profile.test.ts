@@ -31,21 +31,21 @@ describe("perfil", () => {
     expect((await ana()).avatarEmoji).toBeNull();
   });
 
-  it("salva, valida e apaga a data de nascimento", async () => {
+  it("salva, valida e exige a data de nascimento", async () => {
     const base = { name: "Ana", email: "ana@teste.com" };
     await updateAccount(undefined, form({ ...base, birthDate: "1990-12-20" }));
     expect((await ana()).birthDate).toBe("1990-12-20");
     expect(await updateAccount(undefined, form({ ...base, birthDate: "3000-01-01" }))).toHaveProperty("error");
     expect((await ana()).birthDate).toBe("1990-12-20");
-    await updateAccount(undefined, form({ ...base, birthDate: "" }));
-    expect((await ana()).birthDate).toBeNull();
+    expect(await updateAccount(undefined, form({ ...base, birthDate: "" }))).toHaveProperty("error");
+    expect((await ana()).birthDate).toBe("1990-12-20");
   });
 
   it("troca o nome sem senha, mas exige a senha para trocar o e-mail", async () => {
-    await updateAccount(undefined, form({ name: "Ana Maria", email: "ana@teste.com" }));
+    await updateAccount(undefined, form({ name: "Ana Maria", email: "ana@teste.com", birthDate: "1990-12-20" }));
     expect((await ana()).name).toBe("Ana Maria");
 
-    const base = { name: "Ana", email: "novo@teste.com" };
+    const base = { name: "Ana", email: "novo@teste.com", birthDate: "1990-12-20" };
     expect(await updateAccount(undefined, form(base))).toHaveProperty("error", expect.stringContaining("senha atual"));
     await updateAccount(undefined, form({ ...base, currentPassword: PASSWORD }));
     expect((await ana()).email).toBe("novo@teste.com");
@@ -56,7 +56,7 @@ describe("perfil", () => {
     { name: "Ana", email: "invalido" },
     { name: "Ana", email: "bia@teste.com", currentPassword: PASSWORD },
   ])("recusa dados de conta inválidos: $name / $email", async (values) => {
-    expect((await updateAccount(undefined, form(values)))?.error).toBeTruthy();
+    expect((await updateAccount(undefined, form({ birthDate: "1990-12-20", ...values })))?.error).toBeTruthy();
     expect((await ana()).email).toBe("ana@teste.com");
   });
 

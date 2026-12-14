@@ -50,9 +50,9 @@ export async function updateAccount(_: FormState, formData: FormData): Promise<F
   const name = text(formData, "name").trim();
   const email = text(formData, "email").trim().toLowerCase();
   const currentPassword = text(formData, "currentPassword");
-  const birthDate = text(formData, "birthDate").trim() || null;
+  const birthDate = text(formData, "birthDate").trim();
 
-  if (birthDate && !birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
+  if (!birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
   if (name.length < 2) return { error: "Informe seu nome." };
   if (!EMAIL_RE.test(email)) return { error: "E-mail inválido." };
 

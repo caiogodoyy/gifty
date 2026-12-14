@@ -89,19 +89,19 @@ export function AuthForm({ mode, notice }: { mode: "login" | "register"; notice?
           </div>
           {!isLogin && (
             <div className={step !== 2 ? "hidden" : "flex flex-col gap-3"} hidden={step !== 2}>
-              <BirthDateField value={birthDate} onChange={setBirthDate} required />
+              <BirthDateField value={birthDate} onChange={setBirthDate} />
               <label className="field">
                 <span className="field-label">Blusa / Camisa</span>
-                <input className="input" name="shirtSize" placeholder="Ex.: P, M, G, GG" maxLength={10} value={shirtSize} onChange={(e) => setShirtSize(e.target.value)} required />
+                <input className="input" name="shirtSize" placeholder="Ex.: P, M, G, GG" maxLength={10} value={shirtSize} onChange={(e) => setShirtSize(e.target.value)} />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="field">
                   <span className="field-label">Calça / Bermuda</span>
-                  <input className="input" name="pantsSize" placeholder="Ex.: 40, M" maxLength={10} value={pantsSize} onChange={(e) => setPantsSize(e.target.value)} required />
+                  <input className="input" name="pantsSize" placeholder="Ex.: 40, M" maxLength={10} value={pantsSize} onChange={(e) => setPantsSize(e.target.value)} />
                 </label>
                 <label className="field">
                   <span className="field-label">Calçado</span>
-                  <input className="input" name="shoeSize" placeholder="Ex.: 38, 41" maxLength={10} value={shoeSize} onChange={(e) => setShoeSize(e.target.value)} required />
+                  <input className="input" name="shoeSize" placeholder="Ex.: 38, 41" maxLength={10} value={shoeSize} onChange={(e) => setShoeSize(e.target.value)} />
                 </label>
               </div>
             </div>

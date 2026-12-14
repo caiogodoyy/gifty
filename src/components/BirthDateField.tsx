@@ -1,12 +1,10 @@
 "use client";
 
-/** Campo de data de nascimento (controlado): obrigatório no cadastro, opcional no perfil. */
-export function BirthDateField({ value, onChange, required = false }: { value: string; onChange: (value: string) => void; required?: boolean }) {
+/** Campo de data de nascimento (controlado): obrigatório no cadastro e no perfil. */
+export function BirthDateField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <label className="field">
-      <span className="field-label">
-        Data de nascimento {!required && <span className="font-normal text-ink-soft">(opcional)</span>}
-      </span>
+      <span className="field-label">Data de nascimento</span>
       <input
         className="input min-w-0 appearance-none"
         type="date"
@@ -14,7 +12,7 @@ export function BirthDateField({ value, onChange, required = false }: { value: s
         autoComplete="bday"
         min="1900-01-01"
         value={value}
-        required={required}
+        required
         onChange={(e) => onChange(e.target.value)}
       />
     </label>

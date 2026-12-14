@@ -35,9 +35,15 @@ describe("cadastro", () => {
 
   const complete = { name: "Caio", email: "caio@teste.com", password: PASSWORD, birthDate: "1990-12-20", shirtSize: "M", pantsSize: "40", shoeSize: "41" };
 
-  it.each(["birthDate", "shirtSize", "pantsSize", "shoeSize"])("exige %s", async (key) => {
-    expect(await register(undefined, form({ ...complete, [key]: " " }))).toHaveProperty("error");
+  it("exige a data de nascimento", async () => {
+    expect(await register(undefined, form({ ...complete, birthDate: " " }))).toHaveProperty("error");
     expect(await db.select().from(users)).toHaveLength(1);
+  });
+
+  it("aceita o cadastro sem os tamanhos", async () => {
+    await expect(register(undefined, form({ ...complete, shirtSize: " ", pantsSize: "", shoeSize: "" }))).rejects.toThrow("REDIRECT:/groups");
+    const [user] = await db.select().from(users).where(eq(users.email, complete.email));
+    expect(user).toMatchObject({ shirtSize: null, pantsSize: null, shoeSize: null });
   });
 
   it("recusa data inválida e grava nascimento e tamanhos", async () => {

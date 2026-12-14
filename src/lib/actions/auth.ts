@@ -26,13 +26,12 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   const password = typeof formData.get("password") === "string" ? (formData.get("password") as string) : "";
 
   const birthDate = str(formData.get("birthDate"));
-  const [shirtSize, pantsSize, shoeSize] = ["shirtSize", "pantsSize", "shoeSize"].map((k) => str(formData.get(k)).slice(0, 10));
+  const [shirtSize, pantsSize, shoeSize] = ["shirtSize", "pantsSize", "shoeSize"].map((k) => str(formData.get(k)).slice(0, 10) || null);
 
   if (name.length < 2) return { error: "Informe seu nome.", step: 1 };
   if (!EMAIL_RE.test(email)) return { error: "E-mail inválido.", step: 1 };
   if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula.", step: 1 };
   if (!birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
-  if (!shirtSize || !pantsSize || !shoeSize) return { error: "Informe todos os tamanhos." };
 
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   if (existing) return { error: "Este e-mail já está cadastrado.", step: 1 };
