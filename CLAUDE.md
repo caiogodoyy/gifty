@@ -45,7 +45,7 @@
 - **Lista de desejos (`/wishlist`):** adicionar ("+ Desejo") e editar/remover itens em popup (`components/Modal.tsx`: fundo escurecido, scroll travado, fecha no X/Esc/clique fora; o formulário só é montado ao abrir) (só o nome é obrigatório, marcado com "*"; vazio, o campo fica vermelho e treme, sem mensagem; nome ≤70, descrição ≤500, link ≤500; link sem protocolo recebe `https://`; imagem opcional **somente por URL** em `items.image_url`; o app não armazena nenhuma imagem, e URLs `data:` são ignoradas). Nos cards (lista própria e de outros membros), a descrição é cortada em 2 linhas com "Ver mais"/"Ver menos" (`components/ExpandableText.tsx`). Na própria lista, o botão redondo de check ("Recebi o presente", no canto do card) abre um popup de confirmação com confetes, no estilo do FichaFit (`components/ReceivedModal.tsx`) e, ao confirmar, exclui o item (`deleteItem`, que também apaga a reserva sem revelá-la ao dono; não há histórico de presentes recebidos). A lista é **por usuário** e aparece em todos os grupos dele.
 - **Reserva secreta:** outros membros reservam itens na página do membro; card amarelo com selo "Reservado por você" ou "Reservado · Nome". O dono nunca vê reservas. Só quem reservou pode cancelar (o criador do grupo não tem poder sobre reservas alheias).
 - **Grupos:** máximo de `MAX_GROUPS = 3` por usuário (definido em `db/schema.ts`). Código de convite com estrutura fixa de 3 letras e 4 números (`ABC-1234`, `lib/inviteCode.ts`): as letras vêm do sobrenome no nome do grupo; na entrada, o campo converte para maiúsculas e coloca o `-` depois de 3 caracteres. Códigos antigos (mais de 3 letras) não cabem no campo: o criador precisa usar "Regerar código".
-  - Criador: vê e regera o código, remove membros, deleta o grupo, realiza/encerra o amigo secreto. Não pode sair (deve deletar).
+  - Criador: vê e regera o código (popup `InviteCodeButton`, botão redondo ao lado do amigo secreto), remove membros, deleta o grupo, realiza/encerra o amigo secreto. Não pode sair (deve deletar).
   - Membro: pode sair a qualquer momento; clica em um membro para ver a lista de desejos dele.
 - **Amigo secreto:** o criador sorteia na página do grupo (`SecretSantaForm`, modal). Cada membro vê apenas quem tirou. Entrada de novo membro, remoção ou saída de membro **apagam o sorteio do grupo** (precisa ser refeito).
 
@@ -93,7 +93,7 @@ src/
 7. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
 
 ## Convenções de Código
-- Sem emojis em textos da interface; as exceções são os do avatar (`lib/avatars.ts`) e o 🎁 do botão do amigo secreto.
+- Sem emojis em textos da interface; a única exceção são os emojis do avatar (`lib/avatars.ts`).
 - Textos de UI, mensagens de erro e comentários em **português**.
 - Server Actions de formulário com estado seguem `(_: FormState, formData) => Promise<FormState>` (`FormState = { error?: string } | undefined`) e são usadas com `useActionState`; `cookies()`, `params` e `searchParams` são assíncronos. O React 19 limpa o formulário após cada envio: campos que devem sobreviver a um erro precisam ser controlados; ações de botão recebem ids via `.bind(null, id)`.
 - Operações multi-tabela usam `db.batch([...])`. Não confie em FK/cascade: o código apaga dependentes explicitamente (ex.: `deleteItem` apaga a reserva, `deleteGroup` apaga sorteio e membros).

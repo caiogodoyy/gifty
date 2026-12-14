@@ -5,6 +5,7 @@ import { ConfirmButton } from "./ConfirmButton";
 import { SubmitButton } from "./SubmitButton";
 import { Modal } from "./Modal";
 import { ErrorAlert } from "./Alerts";
+import { GiftIcon } from "./Icons";
 import { drawSecretSantaAction, endSecretSantaAction } from "@/lib/actions/groups";
 
 type Props = {
@@ -31,9 +32,9 @@ export function SecretSantaForm({ groupId, isOwner, receiverName }: Props) {
         onClick={() => setOpen(true)}
         title="Amigo secreto"
         aria-label={drawn ? "Amigo secreto sorteado" : "Amigo secreto"}
-        className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline bg-highlight text-headline-md shadow-soft"
+        className="btn-round"
       >
-        <span aria-hidden="true">🎁</span>
+        <GiftIcon className="h-5 w-5" />
         {drawn && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-primary ring-2 ring-surface" />}
       </button>
 
@@ -66,12 +67,9 @@ export function SecretSantaForm({ groupId, isOwner, receiverName }: Props) {
                 Cada participante vai tirar uma pessoa do grupo de forma secreta. Ninguém vê os pares dos outros, e o
                 resultado aparece apenas para cada pessoa.
               </p>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onClick={close} className="btn-secondary btn-sm">Fechar</button>
-                <form action={drawAction} className="grid">
-                  <SubmitButton className="btn btn-sm">Sortear</SubmitButton>
-                </form>
-              </div>
+              <form action={drawAction} className="grid pt-1">
+                <SubmitButton className="btn btn-sm">Sortear</SubmitButton>
+              </form>
             </>
           )}
         </Modal>

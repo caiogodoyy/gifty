@@ -9,8 +9,8 @@ import { SecretSantaForm } from "@/components/SecretSantaForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
-import { ChevronRight, RefreshIcon } from "@/components/Icons";
-import { CopyButton } from "@/components/CopyButton";
+import { ChevronRight } from "@/components/Icons";
+import { InviteCodeButton } from "@/components/InviteCodeButton";
 
 export default async function GroupPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -48,31 +48,14 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
         <PageBack href="/groups" label="Grupos" />
         <div className="flex items-center justify-between gap-3">
           <h1 className="page-title min-w-0 break-words">{group.name}</h1>
-          <SecretSantaForm groupId={group.id} isOwner={isOwner} receiverName={mine?.name ?? null} />
+          <div className="flex shrink-0 gap-2">
+            {isOwner && (
+              <InviteCodeButton code={group.inviteCode} groupName={group.name} regenerate={regenerateCode.bind(null, group.id)} />
+            )}
+            <SecretSantaForm groupId={group.id} isOwner={isOwner} receiverName={mine?.name ?? null} />
+          </div>
         </div>
       </div>
-
-      {isOwner && (
-        <section aria-labelledby="invite-title" className="card flex flex-col gap-3 !px-5 !pb-2 !pt-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 space-y-1">
-              <h2 id="invite-title" className="text-label-md text-ink-soft">Código de convite</h2>
-              <p className="select-all break-all text-headline-md tabular-nums tracking-wider">{group.inviteCode}</p>
-            </div>
-            <CopyButton text={group.inviteCode} />
-          </div>
-          <form action={regenerateCode.bind(null, group.id)} className="border-t border-outline pt-1">
-            <ConfirmButton
-              title="Regerar código?"
-              message="O código atual deixa de funcionar."
-              confirmLabel="Regerar código"
-              className="inline-flex min-h-11 items-center gap-1 rounded-sm pr-2 text-label-md text-ink-soft"
-            >
-              <RefreshIcon className="h-[18px] w-[18px]" /> Regerar código
-            </ConfirmButton>
-          </form>
-        </section>
-      )}
 
       <section aria-labelledby="members-title" className="flex flex-col gap-3">
         <h2 id="members-title" className="section-title">Membros ({members.length})</h2>

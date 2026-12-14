@@ -18,6 +18,7 @@ export function Modal({
   onClose,
   children,
   icon,
+  titleIcon,
   centered = false,
   role = "dialog",
   className = "",
@@ -26,6 +27,8 @@ export function Modal({
   onClose: () => void;
   children: React.ReactNode;
   icon?: React.ReactNode;
+  /** Ícone ao lado do título, na mesma linha. */
+  titleIcon?: React.ReactNode;
   centered?: boolean;
   role?: "dialog" | "alertdialog";
   className?: string;
@@ -73,7 +76,10 @@ export function Modal({
       >
         {!icon ? (
           <div className="flex w-full items-center justify-between gap-2">
-            {heading}
+            <div className="flex min-w-0 items-center gap-3">
+              {titleIcon}
+              {heading}
+            </div>
             {closeButton}
           </div>
         ) : (

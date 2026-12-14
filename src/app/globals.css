@@ -24,6 +24,7 @@
   .btn-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-outline bg-surface-card px-5 py-2 text-label-lg text-ink shadow-soft transition hover:bg-surface-high disabled:opacity-45; }
   .btn-destructive { @apply inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-label-md text-error transition hover:bg-error-container disabled:opacity-45; }
   .btn-danger { @apply inline-flex min-h-11 items-center justify-center rounded-full bg-error px-3 py-2 text-label-md text-white transition disabled:opacity-45; }
+  .btn-round { @apply relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline bg-highlight text-primary shadow-soft; }
   .btn-sm { @apply px-4 text-label-md; }
   .btn-link { @apply inline-flex min-h-11 items-center gap-1 rounded-sm text-label-md text-primary-on hover:underline; }
 
