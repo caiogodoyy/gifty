@@ -17,7 +17,7 @@ export default async function ProfilePage() {
           <h2 className="section-title break-words">{user.name}</h2>
           <p className="break-all text-body-sm text-ink-soft">{user.email}</p>
         </div>
-        <EditProfileButton name={user.name} email={user.email} emoji={user.avatarEmoji} />
+        <EditProfileButton name={user.name} email={user.email} birthDate={user.birthDate} emoji={user.avatarEmoji} />
       </section>
 
       <nav aria-label="Opções da conta" className="card divide-y divide-outline overflow-hidden !p-0">

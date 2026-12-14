@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { PasswordChecklist, PasswordField } from "./PasswordField";
 import { ErrorAlert } from "./Alerts";
+import { BirthDateField } from "./BirthDateField";
 import { login, register } from "@/lib/actions/auth";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 
@@ -15,6 +16,7 @@ export function AuthForm({ mode, notice }: { mode: "login" | "register"; notice?
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const emailOk = EMAIL_RE.test(email.trim());
   const canSubmit = isLogin || (emailOk && passwordValid(password));
@@ -62,6 +64,7 @@ export function AuthForm({ mode, notice }: { mode: "login" | "register"; notice?
             required
           />
           {!isLogin && <PasswordChecklist password={password} />}
+          {!isLogin && <BirthDateField value={birthDate} onChange={setBirthDate} />}
           {isLogin && <Link href="/forgot-password" className="btn-link self-end text-label-sm">Esqueceu a senha?</Link>}
           <SubmitButton disabled={!canSubmit} className="btn w-full">{isLogin ? "Entrar" : "Cadastrar"}</SubmitButton>
         </form>

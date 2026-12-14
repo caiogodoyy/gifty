@@ -34,3 +34,5 @@ export const EyeOffIcon = icon(<><path d="M9.5 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 
 export const MailReadIcon = icon(<path d="m3 9 9-6 9 6v11H3V9Zm0 0 9 6 9-6" />);
 export const LinkOffIcon = icon(<path d="M9 17H7A5 5 0 0 1 7 7M15 7h2a5 5 0 0 1 3.500 8.500M8 12h4M3 3l18 18" />);
 export const ShareIcon = icon(<path d="M14 5l7 7-7 7v-4c-5.500 0-8.500 1.500-11 4 .500-6 4-9.500 11-10V5Z" />);
+export const CakeIcon = icon(<path d="M4 20h16M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15.500c2.300 1.700 4.700 1.700 7 0 2.300 1.700 4.700 1.700 7 0M12 11V8M12 4.500v.500" />);
+export const PartyIcon = icon(<path d="M3.500 20.500 8 9l7 7-11.500 4.500ZM13 8c0-2 1-3.500 3-4M15.500 11.500c1.500-1.500 3.500-2 5.500-1M17.500 6.500h.01M20.500 15h.01M10 4h.01" />);

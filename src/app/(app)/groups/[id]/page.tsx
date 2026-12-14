@@ -11,6 +11,8 @@ import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
 import { ChevronRight } from "@/components/Icons";
 import { InviteCodeButton } from "@/components/InviteCodeButton";
+import { BirthdayReminder } from "@/components/BirthdayReminder";
+import { daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
 
 export default async function GroupPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -26,13 +28,19 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
   if (!group) notFound();
 
   const members = await db
-    .select({ id: users.id, name: users.name, emoji: users.avatarEmoji })
+    .select({ id: users.id, name: users.name, emoji: users.avatarEmoji, birthDate: users.birthDate })
     .from(groupMembers)
     .innerJoin(users, eq(users.id, groupMembers.userId))
     .where(eq(groupMembers.groupId, group.id))
     .orderBy(users.name);
 
   const isOwner = group.ownerId === user.id;
+
+  // aniversários da próxima semana (o próprio usuário não precisa de lembrete)
+  const birthdays = members
+    .flatMap((m) => (m.id !== user.id && m.birthDate ? [{ id: m.id, name: m.name, days: daysUntilBirthday(m.birthDate) }] : []))
+    .filter((m) => m.days <= REMINDER_DAYS)
+    .sort((a, b) => a.days - b.days);
 
   // só a linha do próprio usuário é consultada: ninguém vê o sorteio dos outros
   const [mine] = await db
@@ -56,6 +64,14 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
           </div>
         </div>
       </div>
+
+      {birthdays.length > 0 && (
+        <ul aria-label="Aniversários próximos" className="space-y-2">
+          {birthdays.map((m) => (
+            <BirthdayReminder key={m.id} name={m.name} days={m.days} href={`/groups/${group.id}/members/${m.id}`} />
+          ))}
+        </ul>
+      )}
 
       <section aria-labelledby="members-title" className="flex flex-col gap-3">
         <h2 id="members-title" className="section-title">Membros ({members.length})</h2>

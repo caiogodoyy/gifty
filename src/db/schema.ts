@@ -11,6 +11,7 @@ export const users = sqliteTable("users", {
   pantsSize: text("pants_size"),
   shoeSize: text("shoe_size"),
   notes: text("notes"),
+  birthDate: text("birth_date"), // opcional, "AAAA-MM-DD"
   avatarEmoji: text("avatar_emoji"), // emoji escolhido; null = inicial do nome
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(now),
 });

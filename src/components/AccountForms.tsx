@@ -4,13 +4,15 @@ import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { PasswordChecklist, PasswordField } from "./PasswordField";
 import { ErrorAlert } from "./Alerts";
+import { BirthDateField } from "./BirthDateField";
 import { changePassword, updateAccount } from "@/lib/actions/profile";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 
-export function AccountForm({ name, email }: { name: string; email: string }) {
+export function AccountForm({ name, email, birthDate }: { name: string; email: string; birthDate: string | null }) {
   const [state, action] = useActionState(updateAccount, undefined);
   const [newName, setNewName] = useState(name);
   const [newEmail, setNewEmail] = useState(email);
+  const [newBirthDate, setNewBirthDate] = useState(birthDate ?? "");
   const emailChanged = newEmail.trim().toLowerCase() !== email;
   const emailOk = EMAIL_RE.test(newEmail.trim());
 
@@ -29,6 +31,7 @@ export function AccountForm({ name, email }: { name: string; email: string }) {
         </label>
         {!emailOk && <p className="text-body-sm text-error">Informe um e-mail válido.</p>}
       </div>
+      <BirthDateField value={newBirthDate} onChange={setNewBirthDate} />
       {emailChanged && (
         <PasswordField label="Senha atual" name="currentPassword" placeholder="Confirme sua senha atual" autoComplete="current-password" required />
       )}

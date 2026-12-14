@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
@@ -30,6 +31,14 @@ describe("cadastro", () => {
   ])("recusa $name / $email / $password", async (values) => {
     expect(await register(undefined, form(values))).toHaveProperty("error");
     expect(await db.select().from(users)).toHaveLength(1);
+  });
+
+  it("aceita a data de nascimento como opcional e recusa data inválida", async () => {
+    const base = { name: "Caio", email: "caio@teste.com", password: PASSWORD };
+    expect(await register(undefined, form({ ...base, birthDate: "2001-02-30" }))).toHaveProperty("error", "Data de nascimento inválida.");
+    await expect(register(undefined, form({ ...base, birthDate: "1990-12-20" }))).rejects.toThrow();
+    const [user] = await db.select().from(users).where(eq(users.email, base.email));
+    expect(user.birthDate).toBe("1990-12-20");
   });
 
   it("cria a conta com a senha em hash e abre a sessão", async () => {

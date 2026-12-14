@@ -31,6 +31,16 @@ describe("perfil", () => {
     expect((await ana()).avatarEmoji).toBeNull();
   });
 
+  it("salva, valida e apaga a data de nascimento", async () => {
+    const base = { name: "Ana", email: "ana@teste.com" };
+    await updateAccount(undefined, form({ ...base, birthDate: "1990-12-20" }));
+    expect((await ana()).birthDate).toBe("1990-12-20");
+    expect(await updateAccount(undefined, form({ ...base, birthDate: "3000-01-01" }))).toHaveProperty("error");
+    expect((await ana()).birthDate).toBe("1990-12-20");
+    await updateAccount(undefined, form({ ...base, birthDate: "" }));
+    expect((await ana()).birthDate).toBeNull();
+  });
+
   it("troca o nome sem senha, mas exige a senha para trocar o e-mail", async () => {
     await updateAccount(undefined, form({ name: "Ana Maria", email: "ana@teste.com" }));
     expect((await ana()).name).toBe("Ana Maria");

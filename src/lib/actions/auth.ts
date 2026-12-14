@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { passwordResets, users } from "@/db/schema";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
+import { birthDateValid } from "@/lib/birthday";
 import { createSession, destroySession } from "@/lib/auth";
 import { hashToken, newResetToken } from "@/lib/resetToken";
 import { appUrl, sendMail } from "@/lib/mail";
@@ -23,7 +24,10 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   const email = str(formData.get("email")).toLowerCase();
   const password = typeof formData.get("password") === "string" ? (formData.get("password") as string) : "";
 
+  const birthDate = str(formData.get("birthDate")) || null;
+
   if (name.length < 2) return { error: "Informe seu nome." };
+  if (birthDate && !birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
   if (!EMAIL_RE.test(email)) return { error: "E-mail inválido." };
   if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula." };
 
@@ -31,7 +35,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   if (existing) return { error: "Este e-mail já está cadastrado." };
 
   const id = crypto.randomUUID();
-  await db.insert(users).values({ id, name, email, passwordHash: await bcrypt.hash(password, 10) });
+  await db.insert(users).values({ id, name, email, birthDate, passwordHash: await bcrypt.hash(password, 10) });
   await createSession(id);
   redirect("/groups");
 }
