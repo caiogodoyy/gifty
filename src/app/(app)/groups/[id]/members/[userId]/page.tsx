@@ -41,8 +41,6 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
     .where(eq(items.userId, member.id))
     .orderBy(desc(items.createdAt));
 
-  const first = member.name.split(" ")[0];
-
   return (
     <>
       <PageBack href={`/groups/${group.id}`} label={group.name} />
@@ -55,17 +53,10 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
         </div>
       </section>
 
-      <section aria-labelledby="measures-title" className="card flex flex-col gap-3">
-        <h2 id="measures-title" className="text-title-md">Medidas de {first}</h2>
-        <SizeChips shirt={member.shirtSize} pants={member.pantsSize} shoe={member.shoeSize} />
-        {!member.shirtSize && !member.pantsSize && !member.shoeSize && (
-          <p className="text-body-sm text-ink-soft">Nenhuma medida informada.</p>
-        )}
-        {member.notes && <p className="whitespace-pre-line break-words text-body-sm text-ink-soft">{member.notes}</p>}
-      </section>
+      <SizeChips shirt={member.shirtSize} pants={member.pantsSize} shoe={member.shoeSize} />
+      {member.notes && <p className="whitespace-pre-line break-words text-body-sm text-ink-soft">{member.notes}</p>}
 
-      <section aria-labelledby="wishes-title" className="flex flex-col gap-3">
-        <h2 id="wishes-title" className="section-title">Desejos de {first}</h2>
+      <section aria-label="Desejos" className="flex flex-col gap-3">
         {list.length === 0 ? (
           <p className="text-body-sm text-ink-soft">{member.name} ainda não adicionou itens.</p>
         ) : (

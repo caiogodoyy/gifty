@@ -6,7 +6,7 @@ import { updateProfile } from "@/lib/actions/profile";
 
 type P = { shirtSize: string | null; pantsSize: string | null; shoeSize: string | null; notes: string | null };
 
-/** Formulário de medidas; `onSaved` é chamado após salvar com sucesso (ex.: fechar o popup). */
+/** Formulário de tamanhos; `onSaved` é chamado após salvar com sucesso (ex.: fechar o popup). */
 export function ProfileForm({ profile, onSaved }: { profile: P; onSaved?: () => void }) {
   const [state, action] = useActionState(updateProfile, undefined);
   const saved = state !== undefined && !state?.error;

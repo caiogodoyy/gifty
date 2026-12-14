@@ -52,7 +52,7 @@ export function EditProfileButton({ name, email, emoji }: { name: string; email:
 
 type Sizes = { shirtSize: string | null; pantsSize: string | null; shoeSize: string | null; notes: string | null };
 
-/** Linha "Minhas Medidas & Tamanhos": abre popup com o formulário; fecha ao salvar. */
+/** Linha "Meus Tamanhos": abre popup com o formulário; fecha ao salvar. */
 export function MeasuresRow({ profile }: { profile: Sizes }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -60,11 +60,11 @@ export function MeasuresRow({ profile }: { profile: Sizes }) {
     <>
       <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-visible:ring-inset">
         <RulerIcon className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
-        <span className="flex-1 text-title-md">Minhas Medidas & Tamanhos</span>
+        <span className="flex-1 text-title-md">Meus Tamanhos</span>
         <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
       </button>
       {open && (
-        <Modal title="Minhas Medidas & Tamanhos" onClose={close}>
+        <Modal title="Meus Tamanhos" onClose={close}>
           <ProfileForm profile={profile} onSaved={close} />
         </Modal>
       )}

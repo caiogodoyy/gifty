@@ -18,7 +18,7 @@ const WHY = [
 
 const STEPS = [
   "Crie um grupo ou entre usando o código de convite.",
-  "Adicione seus desejos e informe suas medidas no perfil.",
+  "Adicione seus desejos e informe seus tamanhos no perfil.",
   "Abra a lista de um membro e toque em Reservar.",
   "Se o grupo fizer amigo secreto, confira seu par no botão do grupo.",
 ];

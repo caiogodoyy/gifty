@@ -12,10 +12,7 @@ export default async function WishlistPage() {
   const mine = await db.select().from(items).where(eq(items.userId, user.id)).orderBy(desc(items.createdAt));
   return (
     <>
-      <div className="space-y-1">
-        <h1 className="page-title">Minha Lista</h1>
-        <h2 className="text-title-md text-ink-soft">Meus Desejos</h2>
-      </div>
+      <h1 className="page-title">Minha Lista</h1>
       <SizeChips shirt={user.shirtSize} pants={user.pantsSize} shoe={user.shoeSize} />
       <div className="alert-success !rounded-lg">
         <EyeOffIcon className="h-5 w-5 shrink-0" />
