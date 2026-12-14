@@ -43,7 +43,10 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
 
   return (
     <>
-      <PageBack href={`/groups/${group.id}`} label={group.name} />
+      {/* fixo logo abaixo do header (72px); -mt-4/pt-4 evitam que ele se mova no início da rolagem */}
+      <div className="sticky top-[72px] z-10 -mx-4 -mt-4 flex bg-surface px-4 pt-4">
+        <PageBack href={`/groups/${group.id}`} label={group.name} />
+      </div>
 
       <section className="flex items-center gap-4">
         <Avatar name={member.name} emoji={member.avatarEmoji} size={64} />
