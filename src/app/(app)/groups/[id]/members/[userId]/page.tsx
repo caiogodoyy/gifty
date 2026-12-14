@@ -3,7 +3,6 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { groupMembers, groups, items, reservations, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { isAdminOver } from "@/lib/access";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
 import { SizeChips } from "@/components/SizeChips";
@@ -44,7 +43,6 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
     .orderBy(desc(items.createdAt));
 
   const first = member.name.split(" ")[0];
-  const admin = await isAdminOver(viewer.id, member.id);
 
   return (
     <>
@@ -81,7 +79,6 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
                 item={i}
                 reservedByName={i.reservedBy ? i.reserverName ?? "alguém" : null}
                 reservedByMe={i.reservedBy === viewer.id}
-                canCancel={i.reservedBy === viewer.id || admin}
               />
             ))}
           </ul>

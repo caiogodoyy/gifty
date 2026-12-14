@@ -2,17 +2,17 @@ import { cancelReservation } from "@/lib/actions/wishlist";
 import { ReserveForm } from "./ReserveForm";
 import { SubmitButton } from "./SubmitButton";
 import { ItemThumb } from "./ItemThumb";
+import { ExpandableText } from "./ExpandableText";
 import { ExternalIcon } from "./Icons";
 
 type Props = {
   item: { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
   reservedByName: string | null;
   reservedByMe: boolean;
-  canCancel: boolean;
 };
 
 /** Item na lista de OUTRO membro; aqui a reserva (amarela) é visível. */
-export function MemberItem({ item, reservedByName, reservedByMe, canCancel }: Props) {
+export function MemberItem({ item, reservedByName, reservedByMe }: Props) {
   const reserved = reservedByName !== null;
   return (
     <li className={`card ${reserved ? "bg-gold-50 ring-1 ring-gold-100" : ""}`}>
@@ -27,7 +27,7 @@ export function MemberItem({ item, reservedByName, reservedByMe, canCancel }: Pr
               </span>
             )}
           </div>
-          {item.description && <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-sm text-ink-soft">{item.description}</p>}
+          {item.description && <ExpandableText text={item.description} />}
           <div className="mt-1 flex items-center justify-between gap-2">
             {item.url ? (
               <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-sm text-ink underline">
@@ -37,7 +37,7 @@ export function MemberItem({ item, reservedByName, reservedByMe, canCancel }: Pr
             {!reserved && (
               <ReserveForm itemId={item.id} />
             )}
-            {reserved && canCancel && (
+            {reservedByMe && (
               <form action={cancelReservation.bind(null, item.id)}>
                 <SubmitButton className="text-sm text-ink-soft underline">Cancelar reserva</SubmitButton>
               </form>

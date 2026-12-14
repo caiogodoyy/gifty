@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTables, makeGroup, makeUser } from "@/test/db";
-import { groupIdsOf, isAdminOver, sharedGroupIds, sharesGroup } from "./access";
+import { groupIdsOf, sharedGroupIds, sharesGroup } from "./access";
 
 beforeAll(async () => {
   await createTables();
@@ -18,11 +18,5 @@ describe("controle de acesso", () => {
     expect(await sharedGroupIds("dono", "membro")).toEqual(["familia"]);
     expect(await sharesGroup("fora", "membro")).toBe(false);
     expect(await sharesGroup("membro", "fora")).toBe(false);
-  });
-
-  it("só o criador tem poder de admin sobre os membros", async () => {
-    expect(await isAdminOver("dono", "membro")).toBe(true);
-    expect(await isAdminOver("membro", "dono")).toBe(false);
-    expect(await isAdminOver("dono", "fora")).toBe(false);
   });
 });

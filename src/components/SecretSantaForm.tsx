@@ -41,12 +41,12 @@ export function SecretSantaForm({ groupId, isOwner, members, receiverName }: Pro
       </button>
 
       {open && (
-        <Modal title="🎅 Amigo secreto" onClose={close}>
+        <Modal title="Amigo secreto" onClose={close}>
           {drawn && (
             <div className="rounded-xl bg-terracotta-50 px-4 py-5 text-center">
               <p className="text-sm text-ink-soft">Você deve presentear</p>
               <p className="mt-1 text-2xl font-semibold text-terracotta-700">{receiverName}</p>
-              <p className="mt-2 text-xs text-ink-soft">Guarde segredo! 🤫</p>
+              <p className="mt-2 text-xs text-ink-soft">Guarde segredo!</p>
             </div>
           )}
 
@@ -77,7 +77,7 @@ export function SecretSantaForm({ groupId, isOwner, members, receiverName }: Pro
                 <form action={endAction}>
                   <ConfirmButton
                     className="btn-danger"
-                    message="Encerrar o sorteio? O resultado será apagado e o ícone 🎅 deixará de aparecer para os membros."
+                    message="Encerrar o sorteio? O resultado será apagado e o ícone do amigo secreto deixará de aparecer para os membros."
                   >
                     Encerrar sorteio
                   </ConfirmButton>

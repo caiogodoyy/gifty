@@ -6,7 +6,17 @@ import { useEffect, useId } from "react";
  * Popup centralizado: escurece e bloqueia o fundo, trava o scroll da página
  * e fecha pelo X, pela tecla Esc ou clicando fora da caixa.
  */
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+  className = "",
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
   const titleId = useId();
 
   useEffect(() => {
@@ -29,7 +39,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="card relative max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto shadow-xl"
+        className={`card relative max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto shadow-xl ${className}`}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-bold">{title}</h2>

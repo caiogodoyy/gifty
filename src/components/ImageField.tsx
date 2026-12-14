@@ -21,7 +21,7 @@ export function ImageField({ initial }: { initial?: string | null }) {
         <input
           className="input"
           name="image"
-          placeholder="URL da imagem (opcional)"
+          placeholder="URL da imagem"
           value={value}
           onChange={(e) => { setValue(e.target.value.trim()); setBroken(false); }}
           maxLength={500}

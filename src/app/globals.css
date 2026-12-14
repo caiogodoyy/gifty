@@ -21,6 +21,29 @@
   .page-title { @apply text-2xl font-bold text-ink; }
   .nav-progress { animation: nav-progress 1s ease-in-out infinite; }
 }
+/* comemoração do popup "Recebi o presente" (mesma do FichaFit) */
+@layer components {
+  .confetti-piece { position: absolute; top: 0; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall linear both; }
+  .pop-in { animation: pop-in 0.45s cubic-bezier(.2,.9,.3,1.2) both; }
+  .gift-bounce { animation: gift-bounce 1.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .pop-in, .gift-bounce { animation: none; }
+    .confetti-piece { display: none; }
+  }
+}
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(720deg); opacity: 0.9; }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes gift-bounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
 @keyframes nav-progress {
   from { transform: translateX(-100%); }
   to { transform: translateX(300%); }

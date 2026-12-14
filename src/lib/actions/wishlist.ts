@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { items, reservations } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { isAdminOver, sharesGroup } from "@/lib/access";
+import { sharesGroup } from "@/lib/access";
 import type { FormState } from "./auth";
 
 function parse(formData: FormData) {
@@ -84,15 +84,7 @@ export async function reserveItem(itemId: string, _: FormState): Promise<FormSta
 
 export async function cancelReservation(itemId: string) {
   const user = await requireUser();
-  const [row] = await db
-    .select({ reservedBy: reservations.reservedBy, owner: items.userId })
-    .from(reservations)
-    .innerJoin(items, eq(items.id, reservations.itemId))
-    .where(eq(reservations.itemId, itemId))
-    .limit(1);
-  if (!row) return;
-  const allowed = row.reservedBy === user.id || (await isAdminOver(user.id, row.owner));
-  if (!allowed) return;
-  await db.delete(reservations).where(eq(reservations.itemId, itemId));
+  // Só quem reservou cancela (nem o criador do grupo): o filtro por reservedBy garante isso.
+  await db.delete(reservations).where(and(eq(reservations.itemId, itemId), eq(reservations.reservedBy, user.id)));
   revalidatePath(`/groups`, "layout");
 }

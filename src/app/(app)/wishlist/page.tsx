@@ -15,7 +15,7 @@ export default async function WishlistPage() {
       <div className="space-y-3">
         <h2 className="text-lg font-medium">Meus Desejos</h2>
         <SizeChips shirt={user.shirtSize} pants={user.pantsSize} shoe={user.shoeSize} />
-        <p className="text-sm text-ink-soft">Seus grupos veem esta lista. Reservas continuam secretas para você 🤫</p>
+        <p className="text-sm text-ink-soft">Seus grupos veem esta lista. Reservas continuam secretas para você.</p>
       </div>
       {mine.length === 0 ? (
         <p className="py-6 text-center text-sm text-ink-soft">Sua lista está vazia.</p>

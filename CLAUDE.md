@@ -40,8 +40,8 @@
 - **Voltar:** use sempre `components/PageBack.tsx` (link discreto, sem fundo nem borda, com 44px de toque; rótulo = nome da tela de destino).
 - **Retorno visual:** `components/NavigationProgress.tsx` (no layout raiz) mostra barra no topo + "Carregando…" assim que se clica em um link que troca de tela; some quando a URL muda (ou após 15 s). Só detecta cliques em `<a>`: navegação via `router.push` precisaria de tratamento próprio. Envios de formulário usam `SubmitButton`/`ConfirmButton`, que mostram "Aguarde…".
 - **Perfil (`/profile`):** avatar (inicial do nome ou um emoji de `lib/avatars.ts` em `users.avatar_emoji`; fotos não são aceitas), nome, e-mail, "Editar Perfil" (popup: escolha de emoji, dados da conta e senha), "Minhas Medidas & Tamanhos" (popup que fecha ao salvar: blusa, calça, calçado + observações), ambos em `components/ProfileSections.tsx`, "Ajuda & Suporte" (`/help`: o que é, por que usar, passo a passo e FAQ) e "Sair da conta". Não há seções de privacidade/notificações.
-- **Lista de desejos (`/wishlist`):** adicionar ("+ Desejo") e editar/remover itens em popup (`components/Modal.tsx`: fundo escurecido, scroll travado, fecha no X/Esc/clique fora; o formulário só é montado ao abrir) (nome ≤120, descrição ≤500, link ≤500; link sem protocolo recebe `https://`; imagem opcional **somente por URL** em `items.image_url`; o app não armazena nenhuma imagem, e URLs `data:` são ignoradas). A lista é **por usuário** e aparece em todos os grupos dele.
-- **Reserva secreta:** outros membros reservam itens na página do membro; badge amarelo "Reservado". O dono nunca vê reservas. Quem reservou pode cancelar; o criador do grupo também pode cancelar reservas de membros do seu grupo.
+- **Lista de desejos (`/wishlist`):** adicionar ("+ Desejo") e editar/remover itens em popup (`components/Modal.tsx`: fundo escurecido, scroll travado, fecha no X/Esc/clique fora; o formulário só é montado ao abrir) (só o nome é obrigatório, marcado com "*"; vazio, o campo fica vermelho e treme, sem mensagem; nome ≤120, descrição ≤500, link ≤500; link sem protocolo recebe `https://`; imagem opcional **somente por URL** em `items.image_url`; o app não armazena nenhuma imagem, e URLs `data:` são ignoradas). Nos cards (lista própria e de outros membros), a descrição é cortada em 2 linhas com "Ver mais"/"Ver menos" (`components/ExpandableText.tsx`). Na própria lista, o botão redondo de check ("Recebi o presente") abre um popup de confirmação com confetes, no estilo do FichaFit (`components/ReceivedModal.tsx`) e, ao confirmar, exclui o item (`deleteItem`, que também apaga a reserva sem revelá-la ao dono; não há histórico de presentes recebidos). A lista é **por usuário** e aparece em todos os grupos dele.
+- **Reserva secreta:** outros membros reservam itens na página do membro; badge amarelo "Reservado". O dono nunca vê reservas. Só quem reservou pode cancelar (o criador do grupo não tem poder sobre reservas alheias).
 - **Grupos:** máximo de `MAX_GROUPS = 3` por usuário (definido em `db/schema.ts`). Código de convite no formato `SOBRENOME-1234`.
   - Criador: vê e regera o código, remove membros, deleta o grupo, realiza/encerra o amigo secreto. Não pode sair (deve deletar).
   - Membro: pode sair a qualquer momento; clica em um membro para ver a lista de desejos dele.
@@ -66,7 +66,7 @@ src/
 ├── lib/
 │   ├── jwt.ts             signToken/verifyToken, COOKIE_NAME (gifty_session), SESSION_SECONDS
 │   ├── auth.ts            createSession/destroySession, getCurrentUser (cache), requireUser (server-only)
-│   ├── access.ts          groupIdsOf, sharedGroupIds, sharesGroup, isAdminOver (server-only)
+│   ├── access.ts          groupIdsOf, sharedGroupIds, sharesGroup (server-only)
 │   ├── resetToken.ts      newResetToken/hashToken (redefinição de senha; testado em resetToken.test.ts)
 │   ├── mail.ts            sendMail (SMTP via nodemailer) e appUrl
 │   ├── validation.ts      EMAIL_RE, PASSWORD_RULES, passwordValid (usado no cliente e servidor)
@@ -90,6 +90,7 @@ src/
 7. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
 
 ## Convenções de Código
+- Sem emojis em textos da interface; as exceções são os do avatar (`lib/avatars.ts`) e o 🎅 do botão do amigo secreto.
 - Textos de UI, mensagens de erro e comentários em **português**.
 - Server Actions de formulário com estado seguem `(_: FormState, formData) => Promise<FormState>` (`FormState = { error?: string } | undefined`) e são usadas com `useActionState`; `cookies()`, `params` e `searchParams` são assíncronos. O React 19 limpa o formulário após cada envio: campos que devem sobreviver a um erro precisam ser controlados; ações de botão recebem ids via `.bind(null, id)`.
 - Operações multi-tabela usam `db.batch([...])`. Não confie em FK/cascade: o código apaga dependentes explicitamente (ex.: `deleteItem` apaga a reserva, `deleteGroup` apaga sorteio e membros).

@@ -82,22 +82,21 @@ describe("reserva secreta", () => {
     expect(await allReservations()).toMatchObject([{ itemId: id, reservedBy: "bia" }]);
   });
 
-  it("não deixa terceiros nem o dono do item cancelarem", async () => {
+  it("não deixa terceiros, o dono do item nem o criador do grupo cancelarem", async () => {
     const id = await itemOfAna();
     await loginAs("bia");
     await reserveItem(id, undefined);
-    for (const intruder of ["ana", "fora"]) {
+    for (const intruder of ["ana", "caio", "fora"]) {
       await loginAs(intruder);
       await cancelReservation(id);
     }
     expect(await allReservations()).toHaveLength(1);
   });
 
-  it.each(["bia", "caio"])("permite o cancelamento por %s (quem reservou ou criador)", async (who) => {
+  it("permite o cancelamento por quem reservou", async () => {
     const id = await itemOfAna();
     await loginAs("bia");
     await reserveItem(id, undefined);
-    await loginAs(who);
     await cancelReservation(id);
     await cancelReservation(id); // sem reserva: nada acontece
     expect(await allReservations()).toHaveLength(0);

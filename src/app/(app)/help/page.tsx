@@ -18,7 +18,7 @@ const STEPS = [
 
 const FAQ = [
   ["O dono da lista vê o que eu reservei?", "Não. Em Minha Lista as reservas nunca aparecem para você."],
-  ["Posso cancelar uma reserva?", "Sim, quem reservou pode cancelar. O criador do grupo também pode."],
+  ["Posso cancelar uma reserva?", "Sim, mas só quem reservou pode cancelar."],
   ["Esqueci minha senha.", "Na tela de login, use “Esqueci a senha” para receber um link de redefinição por e-mail."],
   ["Minha lista aparece em todos os grupos?", "Sim, a lista é sua e fica visível nos grupos dos quais você participa."],
 ];
