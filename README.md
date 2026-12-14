@@ -6,8 +6,8 @@ Stack: Next.js 14 (App Router, Server Actions) · Tailwind CSS · Turso (LibSQL)
 
 ## Funcionalidades
 
-- **Conta:** cadastro e login com e-mail e senha (hash bcrypt, sessão JWT de 30 dias).
-- **Esqueci a senha:** link de redefinição por e-mail (SMTP), válido por 60 min e de uso único.
+- **Conta:** cadastro em duas etapas (dados de acesso; nascimento e tamanhos, todos obrigatórios) e login com e-mail e senha (hash bcrypt, sessão JWT de 30 dias).
+- **Esqueci a senha:** link de redefinição por e-mail (SMTP), válido por 15 min e de uso único.
 - **Perfil:** tamanhos de blusa, calça e calçado, mais observações livres.
 - **Lista de desejos:** adicionar, editar e remover itens (nome, descrição, link).
 - **Reserva secreta:** outros membros reservam itens (badge amarelo "Reservado"); o dono da lista não vê nem se há reservas.

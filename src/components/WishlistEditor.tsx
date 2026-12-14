@@ -12,38 +12,25 @@ import { ReceivedModal } from "./ReceivedModal";
 import { FloatingBar, FloatingButton } from "./Nav";
 import { CheckIcon, PlusIcon } from "./Icons";
 import { StoreLink } from "./StoreLink";
+import { useRequiredFields } from "./useRequiredFields";
 
 type Item = { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
 
 /** Formulário de desejo (novo ou edição). Só o título é obrigatório, marcado com "*". */
 function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: FormData) => Promise<void>; submitLabel: string }) {
-  const [invalid, setInvalid] = useState(false);
-
-  // Sem título: não envia; contorna o campo de vermelho e o faz tremer.
-  function validate(e: React.FormEvent<HTMLFormElement>) {
-    const input = e.currentTarget.elements.namedItem("name") as HTMLInputElement;
-    if (input.value.trim()) return;
-    e.preventDefault();
-    setInvalid(true);
-    input.focus();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const shake = [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` }));
-    input.animate(shake, { duration: 400 });
-  }
+  const validation = useRequiredFields();
 
   return (
-    <form action={action} onSubmit={validate} noValidate className="flex flex-col gap-3">
+    <form action={action} {...validation} className="flex flex-col gap-3">
       <ImageField initial={item?.imageUrl} />
       <label className="field">
         <span className="field-label">Nome do produto *</span>
         <input
-          className={`input ${invalid ? "!border-error !ring-2 !ring-error/20" : ""}`}
+          className="input"
           name="name"
           placeholder="Ex.: Caneca de Cerâmica"
           defaultValue={item?.name}
-          onChange={() => setInvalid(false)}
-          aria-required="true"
-          aria-invalid={invalid}
+          required
           maxLength={70}
         />
       </label>

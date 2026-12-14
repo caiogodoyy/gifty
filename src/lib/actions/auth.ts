@@ -1,21 +1,22 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { and, eq, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { passwordResets, users } from "@/db/schema";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 import { birthDateValid } from "@/lib/birthday";
 import { createSession, destroySession } from "@/lib/auth";
+import { findValidReset } from "@/lib/passwordReset";
 import { hashToken, newResetToken } from "@/lib/resetToken";
 import { appUrl, sendMail } from "@/lib/mail";
 
-const RESET_MINUTES = 60;
+const RESET_MINUTES = 15;
 // hash sem senha correspondente conhecida; precisa ter os 60 caracteres do bcrypt, senão a comparação retorna na hora
 const FAKE_HASH = `$2a$10$${"invalid".repeat(7)}inva`;
 
-export type FormState = { error?: string } | undefined;
+export type FormState = { error?: string; step?: 1 } | undefined; // step: etapa do cadastro onde está o erro
 
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 
@@ -24,18 +25,20 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   const email = str(formData.get("email")).toLowerCase();
   const password = typeof formData.get("password") === "string" ? (formData.get("password") as string) : "";
 
-  const birthDate = str(formData.get("birthDate")) || null;
+  const birthDate = str(formData.get("birthDate"));
+  const [shirtSize, pantsSize, shoeSize] = ["shirtSize", "pantsSize", "shoeSize"].map((k) => str(formData.get(k)).slice(0, 10));
 
-  if (name.length < 2) return { error: "Informe seu nome." };
-  if (birthDate && !birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
-  if (!EMAIL_RE.test(email)) return { error: "E-mail inválido." };
-  if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula." };
+  if (name.length < 2) return { error: "Informe seu nome.", step: 1 };
+  if (!EMAIL_RE.test(email)) return { error: "E-mail inválido.", step: 1 };
+  if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula.", step: 1 };
+  if (!birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
+  if (!shirtSize || !pantsSize || !shoeSize) return { error: "Informe todos os tamanhos." };
 
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
-  if (existing) return { error: "Este e-mail já está cadastrado." };
+  if (existing) return { error: "Este e-mail já está cadastrado.", step: 1 };
 
   const id = crypto.randomUUID();
-  await db.insert(users).values({ id, name, email, birthDate, passwordHash: await bcrypt.hash(password, 10) });
+  await db.insert(users).values({ id, name, email, birthDate, shirtSize, pantsSize, shoeSize, passwordHash: await bcrypt.hash(password, 10) });
   await createSession(id);
   redirect("/groups");
 }
@@ -91,12 +94,7 @@ export async function resetPassword(_: FormState, formData: FormData): Promise<F
   const password = typeof formData.get("password") === "string" ? (formData.get("password") as string) : "";
   if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula." };
 
-  const tokenHash = hashToken(token);
-  const [reset] = await db
-    .select()
-    .from(passwordResets)
-    .where(and(eq(passwordResets.tokenHash, tokenHash), gt(passwordResets.expiresAt, new Date())))
-    .limit(1);
+  const reset = await findValidReset(token);
   if (!reset) return { error: "Link inválido ou expirado. Peça um novo." };
 
   await db.batch([

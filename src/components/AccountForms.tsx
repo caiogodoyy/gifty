@@ -5,6 +5,7 @@ import { SubmitButton } from "./SubmitButton";
 import { PasswordChecklist, PasswordField } from "./PasswordField";
 import { ErrorAlert } from "./Alerts";
 import { BirthDateField } from "./BirthDateField";
+import { useRequiredFields } from "./useRequiredFields";
 import { changePassword, updateAccount } from "@/lib/actions/profile";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 
@@ -15,9 +16,10 @@ export function AccountForm({ name, email, birthDate }: { name: string; email: s
   const [newBirthDate, setNewBirthDate] = useState(birthDate ?? "");
   const emailChanged = newEmail.trim().toLowerCase() !== email;
   const emailOk = EMAIL_RE.test(newEmail.trim());
+  const validation = useRequiredFields({ name: (v) => v.trim().length >= 2, email: (v) => EMAIL_RE.test(v.trim()) });
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} {...validation} className="flex flex-col gap-3">
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
       {state && !state.error && <p role="status" className="alert-success">Alterações salvas.</p>}
       <label className="field">
@@ -35,7 +37,7 @@ export function AccountForm({ name, email, birthDate }: { name: string; email: s
       {emailChanged && (
         <PasswordField label="Senha atual" name="currentPassword" placeholder="Confirme sua senha atual" autoComplete="current-password" required />
       )}
-      <SubmitButton disabled={!emailOk || newName.trim().length < 2} className="btn mt-1 w-full">Salvar alterações</SubmitButton>
+      <SubmitButton className="btn mt-1 w-full">Salvar alterações</SubmitButton>
     </form>
   );
 }
@@ -43,9 +45,10 @@ export function AccountForm({ name, email, birthDate }: { name: string; email: s
 export function PasswordForm() {
   const [state, action] = useActionState(changePassword, undefined);
   const [newPassword, setNewPassword] = useState("");
+  const validation = useRequiredFields({ newPassword: passwordValid });
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} {...validation} className="flex flex-col gap-3">
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
       {state && !state.error && <p role="status" className="alert-success">Senha alterada.</p>}
       <PasswordField label="Senha atual" name="currentPassword" placeholder="Digite sua senha atual" autoComplete="current-password" required />
@@ -59,7 +62,7 @@ export function PasswordForm() {
         required
       />
       <PasswordChecklist password={newPassword} />
-      <SubmitButton disabled={!passwordValid(newPassword)} className="btn w-full">Alterar senha</SubmitButton>
+      <SubmitButton className="btn w-full">Alterar senha</SubmitButton>
     </form>
   );
 }

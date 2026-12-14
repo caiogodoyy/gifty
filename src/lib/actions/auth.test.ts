@@ -33,16 +33,22 @@ describe("cadastro", () => {
     expect(await db.select().from(users)).toHaveLength(1);
   });
 
-  it("aceita a data de nascimento como opcional e recusa data inválida", async () => {
-    const base = { name: "Caio", email: "caio@teste.com", password: PASSWORD };
-    expect(await register(undefined, form({ ...base, birthDate: "2001-02-30" }))).toHaveProperty("error", "Data de nascimento inválida.");
-    await expect(register(undefined, form({ ...base, birthDate: "1990-12-20" }))).rejects.toThrow();
-    const [user] = await db.select().from(users).where(eq(users.email, base.email));
-    expect(user.birthDate).toBe("1990-12-20");
+  const complete = { name: "Caio", email: "caio@teste.com", password: PASSWORD, birthDate: "1990-12-20", shirtSize: "M", pantsSize: "40", shoeSize: "41" };
+
+  it.each(["birthDate", "shirtSize", "pantsSize", "shoeSize"])("exige %s", async (key) => {
+    expect(await register(undefined, form({ ...complete, [key]: " " }))).toHaveProperty("error");
+    expect(await db.select().from(users)).toHaveLength(1);
+  });
+
+  it("recusa data inválida e grava nascimento e tamanhos", async () => {
+    expect(await register(undefined, form({ ...complete, birthDate: "2001-02-30" }))).toHaveProperty("error", "Data de nascimento inválida.");
+    await expect(register(undefined, form(complete))).rejects.toThrow("REDIRECT:/groups");
+    const [user] = await db.select().from(users).where(eq(users.email, complete.email));
+    expect(user).toMatchObject({ birthDate: "1990-12-20", shirtSize: "M", pantsSize: "40", shoeSize: "41" });
   });
 
   it("cria a conta com a senha em hash e abre a sessão", async () => {
-    await expect(register(undefined, form({ name: "Nova", email: "Nova@Teste.com", password: PASSWORD }))).rejects.toThrow(
+    await expect(register(undefined, form({ ...complete, name: "Nova", email: "Nova@Teste.com" }))).rejects.toThrow(
       "REDIRECT:/groups",
     );
     const user = await getCurrentUser();

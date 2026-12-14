@@ -5,6 +5,7 @@ import { SubmitButton } from "./SubmitButton";
 import { Modal } from "./Modal";
 import { FloatingBar, FloatingButton } from "./Nav";
 import { ErrorAlert } from "./Alerts";
+import { useRequiredFields } from "./useRequiredFields";
 import { PlusIcon } from "./Icons";
 import { CODE_LENGTH, formatCode } from "@/lib/inviteCode";
 import { createGroup, joinGroup } from "@/lib/actions/groups";
@@ -24,8 +25,9 @@ function CreateGroupForm({ popup = false }: { popup?: boolean }) {
   const [state, action] = useActionState(createGroup, undefined);
   const [name, setName] = useState(""); // controlado para não ser limpo quando há erro
   const inputRef = useInitialFocus(popup);
+  const validation = useRequiredFields({ name: (v) => v.trim().length >= 2 });
   return (
-    <form action={action} className="flex w-full flex-col gap-4">
+    <form action={action} {...validation} className="flex w-full flex-col gap-4">
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
       <label className="field">
         <span className="field-label">Nome</span>
@@ -40,8 +42,9 @@ function JoinGroupForm({ popup = false }: { popup?: boolean }) {
   const [state, action] = useActionState(joinGroup, undefined);
   const [code, setCode] = useState(""); // controlado para não ser limpo quando há erro
   const inputRef = useInitialFocus(popup);
+  const validation = useRequiredFields({ code: (v) => v.length === CODE_LENGTH });
   return (
-    <form action={action} className="flex w-full flex-col gap-4">
+    <form action={action} {...validation} className="flex w-full flex-col gap-4">
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
       <label className="field">
         <span className="field-label">Código</span>
@@ -58,7 +61,7 @@ function JoinGroupForm({ popup = false }: { popup?: boolean }) {
           onChange={(e) => setCode(formatCode(e.target.value, code))}
         />
       </label>
-      <SubmitButton disabled={code.length < CODE_LENGTH} className={`w-full ${popup ? "btn" : "btn-secondary"}`}>{popup ? "Entrar no grupo" : "Entrar em um grupo"}</SubmitButton>
+      <SubmitButton className={`w-full ${popup ? "btn" : "btn-secondary"}`}>{popup ? "Entrar no grupo" : "Entrar em um grupo"}</SubmitButton>
     </form>
   );
 }
