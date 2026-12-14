@@ -2,26 +2,48 @@
 
 import { useCallback, useState } from "react";
 import { Modal } from "./Modal";
-import { AccountForms } from "./AccountForms";
-import { EmojiPicker } from "./EmojiPicker";
+import { AccountForm, PasswordForm } from "./AccountForms";
+import { AvatarPicker } from "./AvatarPicker";
+import { Avatar } from "./Avatar";
 import { ProfileForm } from "./ProfileForm";
-import { ChevronRight, RulerIcon } from "./Icons";
+import { ChevronRight, LockIcon, PencilIcon, RulerIcon } from "./Icons";
 
-/** Botão "Editar Perfil": abre popup com avatar, dados da conta e senha. */
+/** Botão "Editar Perfil": popup com os dados da conta; avatar e senha abrem em popups próprios. */
 export function EditProfileButton({ name, email, emoji }: { name: string; email: string; emoji: string | null }) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [view, setView] = useState<"profile" | "avatar" | "password" | null>(null);
+  const close = useCallback(() => setView(null), []);
+  const back = useCallback(() => setView("profile"), []);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn-outline mt-2">
+      <button type="button" onClick={() => setView("profile")} className="btn-secondary btn-sm">
         Editar Perfil
       </button>
-      {open && (
+      {view === "profile" && (
         <Modal title="Editar Perfil" onClose={close}>
-          <div className="space-y-4">
-            <EmojiPicker current={emoji} />
-            <AccountForms name={name} email={email} />
+          <button type="button" onClick={() => setView("avatar")} aria-label="Alterar avatar" className="relative self-center rounded-full">
+            <Avatar name={name} emoji={emoji} size={80} />
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white ring-2 ring-surface-card">
+              <PencilIcon className="h-4 w-4" />
+            </span>
+          </button>
+          <AccountForm name={name} email={email} />
+          <div className="border-t border-outline pt-3">
+            <button type="button" onClick={() => setView("password")} className="flex min-h-11 w-full items-center gap-2 rounded-md border border-outline bg-surface px-3 text-label-md">
+              <LockIcon className="h-[18px] w-[18px] text-ink-soft" />
+              <span className="flex-1 text-left">Alterar senha</span>
+              <ChevronRight className="h-5 w-5 text-ink-soft" />
+            </button>
           </div>
+        </Modal>
+      )}
+      {view === "avatar" && (
+        <Modal title="Escolher Avatar" onClose={back}>
+          <AvatarPicker name={name} current={emoji} onSaved={back} />
+        </Modal>
+      )}
+      {view === "password" && (
+        <Modal title="Alterar senha" onClose={back}>
+          <PasswordForm />
         </Modal>
       )}
     </>
@@ -36,23 +58,13 @@ export function MeasuresRow({ profile }: { profile: Sizes }) {
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 border-b border-cream-200 py-3 text-left"
-      >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-100 text-ink">
-          <RulerIcon className="h-5 w-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-bold">Minhas Medidas & Tamanhos</span>
-          <span className="block truncate text-sm text-ink-soft">Camiseta, Calça, Calçado...</span>
-        </span>
-        <ChevronRight className="h-5 w-5 text-ink-soft" />
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-visible:ring-inset">
+        <RulerIcon className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
+        <span className="flex-1 text-title-md">Minhas Medidas & Tamanhos</span>
+        <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
       </button>
       {open && (
         <Modal title="Minhas Medidas & Tamanhos" onClose={close}>
-          <p className="text-sm text-ink-soft">Seus tamanhos ficam visíveis para quem está nos seus grupos.</p>
           <ProfileForm profile={profile} onSaved={close} />
         </Modal>
       )}

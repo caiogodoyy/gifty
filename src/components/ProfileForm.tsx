@@ -14,35 +14,25 @@ export function ProfileForm({ profile, onSaved }: { profile: P; onSaved?: () => 
     if (saved) onSaved?.();
   }, [state, saved, onSaved]);
   return (
-    <form action={action} className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
-        <label className="block min-w-0 space-y-1 text-sm">
-          <span className="text-ink-soft">Blusa / Camisa</span>
-          <input className="input" name="shirtSize" defaultValue={profile.shirtSize ?? ""} placeholder="P, M, G, GG…" />
-        </label>
-        <label className="block min-w-0 space-y-1 text-sm">
-          <span className="text-ink-soft">Calça / Bermuda</span>
-          <input className="input" name="pantsSize" defaultValue={profile.pantsSize ?? ""} placeholder="38, 40, 42…" />
-        </label>
-        <label className="block min-w-0 space-y-1 text-sm">
-          <span className="text-ink-soft">Calçado</span>
-          <input className="input" name="shoeSize" defaultValue={profile.shoeSize ?? ""} placeholder="35, 38, 41…" />
-        </label>
-      </div>
-      <label className="block space-y-1 text-sm">
-        <span className="text-ink-soft">Observações</span>
-        <textarea
-          className="input min-h-24"
-          name="notes"
-          defaultValue={profile.notes ?? ""}
-          maxLength={500}
-          placeholder="Ex: Preferência por cores neutras, alergia a bijuterias"
-        />
+    <form action={action} className="flex flex-col gap-3">
+      <label className="field">
+        <span className="field-label">Blusa/Camisa</span>
+        <input className="input" name="shirtSize" defaultValue={profile.shirtSize ?? ""} placeholder="Ex.: M, G, 42" maxLength={10} />
       </label>
-      <div className="flex items-center gap-3">
-        <SubmitButton>Salvar</SubmitButton>
-        {saved && !onSaved && <span className="text-sm text-ink-soft">Salvo ✓</span>}
-      </div>
+      <label className="field">
+        <span className="field-label">Calça/Bermuda</span>
+        <input className="input" name="pantsSize" defaultValue={profile.pantsSize ?? ""} placeholder="Ex.: 40, M" maxLength={10} />
+      </label>
+      <label className="field">
+        <span className="field-label">Calçado</span>
+        <input className="input" name="shoeSize" defaultValue={profile.shoeSize ?? ""} placeholder="Ex.: 38, 41" maxLength={10} />
+      </label>
+      <label className="field">
+        <span className="field-label">Observações</span>
+        <textarea className="input resize-none" rows={3} name="notes" defaultValue={profile.notes ?? ""} maxLength={500} placeholder="Preferências de corte, tecido ou numeração" />
+      </label>
+      <SubmitButton className="btn mt-1 w-full">Salvar</SubmitButton>
+      {saved && !onSaved && <p role="status" className="alert-success">Alterações salvas.</p>}
     </form>
   );
 }

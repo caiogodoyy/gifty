@@ -1,9 +1,7 @@
-import { cancelReservation } from "@/lib/actions/wishlist";
 import { ReserveForm } from "./ReserveForm";
-import { SubmitButton } from "./SubmitButton";
 import { ItemThumb } from "./ItemThumb";
 import { ExpandableText } from "./ExpandableText";
-import { ExternalIcon } from "./Icons";
+import { StoreLink } from "./StoreLink";
 
 type Props = {
   item: { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
@@ -15,36 +13,21 @@ type Props = {
 export function MemberItem({ item, reservedByName, reservedByMe }: Props) {
   const reserved = reservedByName !== null;
   return (
-    <li className={`card ${reserved ? "bg-gold-50 ring-1 ring-gold-100" : ""}`}>
-      <div className="flex gap-3">
+    <li className={`card flex flex-col gap-3 ${reserved ? "border border-outline !bg-highlight" : ""}`}>
+      <div className="flex items-start gap-3">
         <ItemThumb src={item.imageUrl} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <p className="font-bold leading-snug">{item.name}</p>
-            {reserved && (
-              <span className="badge-reserved shrink-0 !bg-terracotta-600 !text-white">
-                Reservado{reservedByMe ? " por você" : ` · ${reservedByName}`}
-              </span>
-            )}
-          </div>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          {reserved && (
+            <span className={reservedByMe ? "badge" : "chip !text-ink-soft"}>
+              {reservedByMe ? "Reservado por você" : `Reservado · ${reservedByName}`}
+            </span>
+          )}
+          <h3 className="select-text break-words text-title-md">{item.name}</h3>
           {item.description && <ExpandableText text={item.description} />}
-          <div className="mt-1 flex items-center justify-between gap-2">
-            {item.url ? (
-              <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-sm text-ink underline">
-                Ver na loja <ExternalIcon className="h-3.5 w-3.5" />
-              </a>
-            ) : <span />}
-            {!reserved && (
-              <ReserveForm itemId={item.id} />
-            )}
-            {reservedByMe && (
-              <form action={cancelReservation.bind(null, item.id)}>
-                <SubmitButton className="text-sm text-ink-soft underline">Cancelar reserva</SubmitButton>
-              </form>
-            )}
-          </div>
         </div>
       </div>
+      {/* o formulário fica montado mesmo após a reserva, para o aviso de conflito aparecer */}
+      <ReserveForm itemId={item.id} reserved={reserved} reservedByMe={reservedByMe} link={<StoreLink url={item.url} />} hasLink={!!item.url} />
     </li>
   );
 }

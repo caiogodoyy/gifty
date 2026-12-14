@@ -16,18 +16,18 @@ export function BottomNav() {
   const isActive = (href: string) =>
     path === href || path.startsWith(href + "/") || (href === "/profile" && path.startsWith("/help"));
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-cream-200 bg-white/95 backdrop-blur">
-      <ul className="mx-auto flex max-w-md">
+    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-outline bg-surface-card">
+      <ul className="grid grid-cols-3">
         {TABS.map(({ href, label, Icon }) => {
           const on = isActive(href);
           return (
-            <li key={href} className="flex-1">
+            <li key={href}>
               <Link
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 py-2.5 text-xs ${on ? "text-terracotta-600" : "text-ink-soft"}`}
+                className={`flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-label-sm focus-visible:ring-inset ${on ? "text-primary-on" : "text-ink-soft"}`}
               >
-                <Icon className="h-6 w-6" />
+                <Icon className={`h-[22px] w-[22px] ${on ? "fill-primary/25 text-primary" : ""}`} />
                 {label}
               </Link>
             </li>
@@ -41,7 +41,7 @@ export function BottomNav() {
 /** Área fixa para botões flutuantes de ação, acima da barra inferior. */
 export function FloatingBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-10">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-20">
       <div className="mx-auto flex max-w-md justify-end gap-2 px-4">{children}</div>
     </div>
   );
@@ -57,16 +57,8 @@ export function FloatingButton({
   variant?: "primary" | "secondary";
   children: React.ReactNode;
 }) {
-  const colors =
-    variant === "primary"
-      ? "bg-terracotta-600 text-white hover:bg-terracotta-700"
-      : "border border-terracotta-200 bg-white text-terracotta-700 hover:bg-terracotta-50";
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium shadow-lg transition ${colors}`}
-    >
+    <button type="button" onClick={onClick} className={`pointer-events-auto btn-sm ${variant === "primary" ? "btn" : "btn-secondary"}`}>
       {children}
     </button>
   );

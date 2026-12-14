@@ -2,70 +2,61 @@
 
 import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
+import { PasswordChecklist, PasswordField } from "./PasswordField";
+import { ErrorAlert } from "./Alerts";
 import { changePassword, updateAccount } from "@/lib/actions/profile";
-import { EMAIL_RE, PASSWORD_RULES, passwordValid } from "@/lib/validation";
+import { EMAIL_RE, passwordValid } from "@/lib/validation";
 
-export function AccountForms({ name, email }: { name: string; email: string }) {
-  const [accState, accAction] = useActionState(updateAccount, undefined);
-  const [pwState, pwAction] = useActionState(changePassword, undefined);
+export function AccountForm({ name, email }: { name: string; email: string }) {
+  const [state, action] = useActionState(updateAccount, undefined);
   const [newName, setNewName] = useState(name);
   const [newEmail, setNewEmail] = useState(email);
-  const [newPassword, setNewPassword] = useState("");
   const emailChanged = newEmail.trim().toLowerCase() !== email;
   const emailOk = EMAIL_RE.test(newEmail.trim());
 
   return (
-    <>
-      <form action={accAction} className="space-y-4 border-t border-cream-200 pt-4">
-        <h2 className="font-semibold">Dados da conta</h2>
-        <label className="block space-y-1 text-sm">
-          <span className="text-ink-soft">Nome</span>
-          <input className="input" name="name" value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="name" required />
+    <form action={action} className="flex flex-col gap-3">
+      {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
+      {state && !state.error && <p role="status" className="alert-success">Alterações salvas.</p>}
+      <label className="field">
+        <span className="field-label">Nome</span>
+        <input className="input" name="name" value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="name" required />
+      </label>
+      <div className="field">
+        <label className="field">
+          <span className="field-label">E-mail</span>
+          <input className={`input ${emailOk ? "" : "!border-error"}`} type="email" name="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" required />
         </label>
-        <label className="block space-y-1 text-sm">
-          <span className="text-ink-soft">E-mail</span>
-          <input className="input" type="email" name="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" required />
-          {!emailOk && <span className="text-xs text-terracotta-700">✗ Informe um e-mail válido</span>}
-        </label>
-        {emailChanged && (
-          <label className="block space-y-1 text-sm">
-            <span className="text-ink-soft">Senha atual (necessária para trocar o e-mail)</span>
-            <input className="input" type="password" name="currentPassword" autoComplete="current-password" required />
-          </label>
-        )}
-        {accState?.error && <p className="text-sm text-terracotta-700">{accState.error}</p>}
-        <div className="flex items-center gap-3">
-          <SubmitButton disabled={!emailOk || newName.trim().length < 2}>Salvar dados</SubmitButton>
-          {accState && !accState.error && <span className="text-sm text-ink-soft">Salvo ✓</span>}
-        </div>
-      </form>
+        {!emailOk && <p className="text-body-sm text-error">Informe um e-mail válido.</p>}
+      </div>
+      {emailChanged && (
+        <PasswordField label="Senha atual" name="currentPassword" placeholder="Confirme sua senha atual" autoComplete="current-password" required />
+      )}
+      <SubmitButton disabled={!emailOk || newName.trim().length < 2} className="btn mt-1 w-full">Salvar alterações</SubmitButton>
+    </form>
+  );
+}
 
-      <form action={pwAction} className="space-y-4 border-t border-cream-200 pt-4">
-        <h2 className="font-semibold">Alterar senha</h2>
-        <input className="input" type="password" name="currentPassword" placeholder="Senha atual" autoComplete="current-password" required />
-        <input
-          className="input"
-          type="password"
-          name="newPassword"
-          placeholder="Nova senha"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          autoComplete="new-password"
-          required
-        />
-        <ul className="space-y-0.5 text-xs" aria-live="polite">
-          {PASSWORD_RULES.map((r) => (
-            <li key={r.id} className={r.test(newPassword) ? "text-sage-700" : "text-ink-soft"}>
-              {r.test(newPassword) ? "✓" : "○"} {r.label}
-            </li>
-          ))}
-        </ul>
-        {pwState?.error && <p className="text-sm text-terracotta-700">{pwState.error}</p>}
-        <div className="flex items-center gap-3">
-          <SubmitButton disabled={!passwordValid(newPassword)}>Alterar senha</SubmitButton>
-          {pwState && !pwState.error && <span className="text-sm text-ink-soft">Senha alterada ✓</span>}
-        </div>
-      </form>
-    </>
+export function PasswordForm() {
+  const [state, action] = useActionState(changePassword, undefined);
+  const [newPassword, setNewPassword] = useState("");
+
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
+      {state && !state.error && <p role="status" className="alert-success">Senha alterada.</p>}
+      <PasswordField label="Senha atual" name="currentPassword" placeholder="Digite sua senha atual" autoComplete="current-password" required />
+      <PasswordField
+        label="Nova senha"
+        name="newPassword"
+        placeholder="Crie uma nova senha"
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+        autoComplete="new-password"
+        required
+      />
+      <PasswordChecklist password={newPassword} />
+      <SubmitButton disabled={!passwordValid(newPassword)} className="btn w-full">Alterar senha</SubmitButton>
+    </form>
   );
 }

@@ -26,29 +26,31 @@ export default async function GroupsPage() {
   const peopleOf = new Map<string, { name: string; emoji: string | null }[]>();
   for (const p of people) peopleOf.set(p.groupId, [...(peopleOf.get(p.groupId) ?? []), { name: p.name, emoji: p.emoji }]);
 
-
   return (
     <>
-      <h1 className="page-title pt-2">Seus Grupos</h1>
+      <div className="space-y-1">
+        <h1 className="page-title">Seus Grupos</h1>
+        {mine.length === 0 && <p className="text-body-md text-ink-soft">Você ainda não participa de nenhum grupo.</p>}
+      </div>
 
       {mine.length > 0 && (
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {mine.map((g) => {
             const names = peopleOf.get(g.id) ?? [];
             return (
               <li key={g.id}>
-                <Link href={`/groups/${g.id}`} className="card block space-y-3 transition hover:shadow-md">
-                  <div>
-                    <p className="text-xl font-bold">{g.name}</p>
-                    <p className="mt-0.5 text-sm text-ink-soft">{names.length} membro(s)</p>
+                <Link href={`/groups/${g.id}`} className="card flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="section-title break-words">{g.name}</h2>
+                      {g.ownerId === user.id && <span className="badge">Criador</span>}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <AvatarStack people={names} />
+                      <span className="text-body-sm text-ink-soft">{names.length === 1 ? "1 membro" : `${names.length} membros`}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <AvatarStack people={names} />
-                    <ChevronRight className="h-5 w-5 text-ink-soft" />
-                  </div>
-                  {g.ownerId === user.id && (
-                    <span className="inline-block rounded-md bg-sage-100 px-2.5 py-1 text-xs text-ink">Criador</span>
-                  )}
+                  <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
                 </Link>
               </li>
             );
@@ -57,14 +59,14 @@ export default async function GroupsPage() {
       )}
 
       {mine.length >= MAX_GROUPS && (
-        <p className="text-sm text-ink-soft">Você atingiu o limite de {MAX_GROUPS} grupos.</p>
+        <p className="py-2 text-center text-body-sm text-ink-soft">Você atingiu o limite de {MAX_GROUPS} grupos.</p>
       )}
 
       {mine.length === 0 && (
-        <div className="space-y-4">
+        <>
           <CreateGroupBox />
           <JoinGroupBox />
-        </div>
+        </>
       )}
 
       {mine.length > 0 && mine.length < MAX_GROUPS && <GroupActionButtons />}

@@ -1,34 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { ImageIcon } from "./Icons";
+import { GiftIcon } from "./Icons";
 
 /** Imagem do desejo: somente a URL da imagem (nada é enviado nem armazenado). */
 export function ImageField({ initial }: { initial?: string | null }) {
   const [value, setValue] = useState(initial?.startsWith("data:") ? "" : initial ?? "");
   const [broken, setBroken] = useState(false);
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cream-100 text-ink-soft">
-        {value && !broken ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover" />
-        ) : (
-          <ImageIcon className="h-6 w-6" />
-        )}
+    <div className="space-y-1">
+      <div className="flex items-end gap-3">
+        <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-outline bg-surface-high text-ink-soft">
+          {value && !broken ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt="Prévia da imagem do desejo" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover" />
+          ) : (
+            <GiftIcon className="h-7 w-7" />
+          )}
+        </div>
+        <label className="field min-w-0 flex-1">
+          <span className="field-label">URL da imagem</span>
+          <input
+            className="input"
+            name="image"
+            placeholder="https://..."
+            value={value}
+            onChange={(e) => { setValue(e.target.value.trim()); setBroken(false); }}
+            maxLength={500}
+            inputMode="url"
+          />
+        </label>
       </div>
-      <div className="min-w-0 flex-1">
-        <input
-          className="input"
-          name="image"
-          placeholder="URL da imagem"
-          value={value}
-          onChange={(e) => { setValue(e.target.value.trim()); setBroken(false); }}
-          maxLength={500}
-          inputMode="url"
-        />
-        {broken && <p className="mt-1 text-xs text-terracotta-700">Não foi possível carregar essa imagem.</p>}
-      </div>
+      {broken && <p className="text-body-sm text-error">Não foi possível carregar essa imagem.</p>}
     </div>
   );
 }

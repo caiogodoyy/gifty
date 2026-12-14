@@ -9,7 +9,7 @@ import { SecretSantaForm } from "@/components/SecretSantaForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
-import { ChevronRight } from "@/components/Icons";
+import { ChevronRight, RefreshIcon } from "@/components/Icons";
 import { CopyButton } from "@/components/CopyButton";
 
 export default async function GroupPage(props: { params: Promise<{ id: string }> }) {
@@ -44,78 +44,94 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
 
   return (
     <>
-      <div>
+      <div className="flex flex-col gap-1">
         <PageBack href="/groups" label="Grupos" />
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <h1 className="page-title">{group.name}</h1>
-          <SecretSantaForm
-            groupId={group.id}
-            isOwner={isOwner}
-            members={members.map((m) => m.name)}
-            receiverName={mine?.name ?? null}
-          />
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="page-title min-w-0 break-words">{group.name}</h1>
+          <SecretSantaForm groupId={group.id} isOwner={isOwner} receiverName={mine?.name ?? null} />
         </div>
       </div>
 
       {isOwner && (
-        <section className="card space-y-3">
-          <h2 className="font-semibold">Código de convite</h2>
-          <div className="relative rounded-xl bg-sage-100 px-12 py-3 text-center">
-            <p className="select-all font-mono text-xl tracking-widest">{group.inviteCode}</p>
-            <CopyButton text={group.inviteCode} className="absolute right-2 top-1/2 -translate-y-1/2" />
+        <section aria-labelledby="invite-title" className="card flex flex-col gap-3 !px-5 !pb-2 !pt-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <h2 id="invite-title" className="text-label-md text-ink-soft">Código de convite</h2>
+              <p className="select-all break-all text-headline-md tabular-nums tracking-wider">{group.inviteCode}</p>
+            </div>
+            <CopyButton text={group.inviteCode} />
           </div>
-          <form action={regenerateCode.bind(null, group.id)}>
-            <ConfirmButton message="Regerar o código invalida o antigo. Continuar?" className="btn-ghost">
-              Regerar código
+          <form action={regenerateCode.bind(null, group.id)} className="border-t border-outline pt-1">
+            <ConfirmButton
+              title="Regerar código?"
+              message="O código atual deixa de funcionar."
+              confirmLabel="Regerar código"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm pr-2 text-label-md text-ink-soft"
+            >
+              <RefreshIcon className="h-[18px] w-[18px]" /> Regerar código
             </ConfirmButton>
           </form>
         </section>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Membros ({members.length})</h2>
-        <p className="text-sm text-ink-soft">Clique em um membro para ver a lista de desejos.</p>
+      <section aria-labelledby="members-title" className="flex flex-col gap-3">
+        <h2 id="members-title" className="section-title">Membros ({members.length})</h2>
         <ul className="space-y-2">
           {members.map((m) => {
             const me = m.id === user.id;
+            const href = me ? "/wishlist" : `/groups/${group.id}/members/${m.id}`;
             return (
-              <li key={m.id} className="card flex items-center gap-2 !p-0 transition hover:shadow-md">
-                <Link
-                  href={me ? "/wishlist" : `/groups/${group.id}/members/${m.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-3"
-                >
-                  <Avatar name={m.name} emoji={m.emoji} size={36} />
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {m.name}
-                    {me && <span className="text-ink-soft"> (você)</span>}
-                    {m.id === group.ownerId && <span className="ml-2 text-xs font-normal text-ink-soft">criador</span>}
+              <li key={m.id} className="card flex min-h-[68px] items-center gap-2 !p-3">
+                <Link href={href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-sm">
+                  <Avatar name={m.name} emoji={m.emoji} />
+                  <span className="flex min-w-0 flex-col items-start gap-1">
+                    <span className="break-words text-title-md">
+                      {m.name}
+                      {me && <span className="text-body-sm font-normal text-ink-soft"> (você)</span>}
+                    </span>
+                    {m.id === group.ownerId && <span className="badge !py-0.5">criador</span>}
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-soft" />
                 </Link>
                 {isOwner && !me && (
-                  <form action={removeMember.bind(null, group.id, m.id)} className="pr-3">
-                    <ConfirmButton message={`Remover ${m.name} do grupo?`}>Remover</ConfirmButton>
+                  <form action={removeMember.bind(null, group.id, m.id)}>
+                    <ConfirmButton
+                      title="Remover membro?"
+                      message={`${m.name} vai perder o acesso ao grupo ${group.name}. Um sorteio já feito será apagado.`}
+                      confirmLabel="Remover"
+                      className="btn-destructive !px-2 !text-label-sm"
+                    >
+                      Remover
+                    </ConfirmButton>
                   </form>
                 )}
+                <Link href={href} tabIndex={-1} aria-hidden="true" className="inline-flex h-11 w-7 shrink-0 items-center justify-end text-ink-soft">
+                  <ChevronRight className="h-[22px] w-[22px]" />
+                </Link>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section className="pt-4">
+      <div className="flex justify-center pt-2">
         {isOwner ? (
           <form action={deleteGroup.bind(null, group.id)}>
-            <ConfirmButton message="Deletar o grupo para todos os membros? Isso não pode ser desfeito.">
+            <ConfirmButton
+              title="Deletar grupo?"
+              message={`Esta ação não pode ser desfeita. Todos os membros perderão acesso ao grupo ${group.name}.`}
+              confirmLabel="Deletar grupo"
+            >
               Deletar grupo
             </ConfirmButton>
           </form>
         ) : (
           <form action={leaveGroup.bind(null, group.id)}>
-            <ConfirmButton message="Sair deste grupo?">Sair do grupo</ConfirmButton>
+            <ConfirmButton title="Sair do grupo?" message={`Você vai perder o acesso ao grupo ${group.name}.`} confirmLabel="Sair do grupo">
+              Sair do grupo
+            </ConfirmButton>
           </form>
         )}
-      </section>
+      </div>
     </>
   );
 }

@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon } from "./Icons";
 
-/** Botão discreto que copia `text` para a área de transferência. */
-export function CopyButton({ text, className = "" }: { text: string; className?: string }) {
+/** Botão "Copiar": coloca `text` na área de transferência. */
+export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1500);
+    const t = setTimeout(() => setCopied(false), 1600);
     return () => clearTimeout(t);
   }, [copied]);
 
@@ -23,14 +23,9 @@ export function CopyButton({ text, className = "" }: { text: string; className?:
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      aria-label={copied ? "Código copiado" : "Copiar código"}
-      title={copied ? "Copiado!" : "Copiar código"}
-      className={`flex h-8 w-8 items-center justify-center rounded-lg text-sage-700/70 transition hover:bg-sage-200/60 hover:text-sage-700 ${className}`}
-    >
-      {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+    <button type="button" onClick={copy} className="btn-secondary btn-sm shrink-0">
+      {copied ? <CheckIcon className="h-[18px] w-[18px]" /> : <CopyIcon className="h-[18px] w-[18px]" />}
+      <span aria-live="polite">{copied ? "Copiado" : "Copiar"}</span>
     </button>
   );
 }

@@ -6,7 +6,6 @@ import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
 import { SizeChips } from "@/components/SizeChips";
-import { GiftIcon } from "@/components/Icons";
 import { MemberItem } from "@/components/MemberItem";
 
 export default async function MemberPage(props: { params: Promise<{ id: string; userId: string }> }) {
@@ -49,28 +48,26 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
       <PageBack href={`/groups/${group.id}`} label={group.name} />
 
       <section className="flex items-center gap-4">
-        <Avatar name={member.name} emoji={member.avatarEmoji} size={72} />
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold">{member.name}</h1>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-soft">
-            <GiftIcon className="h-4 w-4" /> {list.length} {list.length === 1 ? "desejo" : "desejos"}
-          </p>
+        <Avatar name={member.name} emoji={member.avatarEmoji} size={64} />
+        <div className="min-w-0 space-y-1">
+          <h1 className="page-title break-words">{member.name}</h1>
+          <p className="text-body-sm text-ink-soft">{list.length === 1 ? "1 desejo" : `${list.length} desejos`}</p>
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Medidas de {first}</h2>
+      <section aria-labelledby="measures-title" className="card flex flex-col gap-3">
+        <h2 id="measures-title" className="text-title-md">Medidas de {first}</h2>
         <SizeChips shirt={member.shirtSize} pants={member.pantsSize} shoe={member.shoeSize} />
         {!member.shirtSize && !member.pantsSize && !member.shoeSize && (
-          <p className="text-sm text-ink-soft">Nenhuma medida informada.</p>
+          <p className="text-body-sm text-ink-soft">Nenhuma medida informada.</p>
         )}
-        {member.notes && <p className="whitespace-pre-line text-sm text-ink-soft">{member.notes}</p>}
+        {member.notes && <p className="whitespace-pre-line break-words text-body-sm text-ink-soft">{member.notes}</p>}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Desejos de {first}</h2>
+      <section aria-labelledby="wishes-title" className="flex flex-col gap-3">
+        <h2 id="wishes-title" className="section-title">Desejos de {first}</h2>
         {list.length === 0 ? (
-          <p className="text-sm text-ink-soft">{member.name} ainda não adicionou itens.</p>
+          <p className="text-body-sm text-ink-soft">{member.name} ainda não adicionou itens.</p>
         ) : (
           <ul className="space-y-3">
             {list.map((i) => (

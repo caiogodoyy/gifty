@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
 import { PageBack } from "./PageBack";
+import { ErrorAlert } from "./Alerts";
+import { MailReadIcon } from "./Icons";
 import { forgotPassword } from "@/lib/actions/auth";
 import { EMAIL_RE } from "@/lib/validation";
 
@@ -11,25 +13,28 @@ export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
 
   return (
-    <form action={action} className="card space-y-4">
-      <h1 className="text-xl font-semibold">Esqueceu a senha?</h1>
-      <p className="text-sm text-ink-soft">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
-      <input
-        className="input"
-        type="email"
-        name="email"
-        placeholder="E-mail"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
-      {state?.error && <p className="text-sm text-terracotta-700">{state.error}</p>}
-      {state?.ok && <p className="text-sm text-sage-700">{state.ok}</p>}
-      <SubmitButton disabled={!EMAIL_RE.test(email.trim())} className="btn w-full">Enviar link</SubmitButton>
-      <div className="text-center">
-        <PageBack href="/login" label="Login" />
-      </div>
-    </form>
+    <>
+      <PageBack href="/login" label="Login" />
+      <section className="card flex flex-col gap-4 !p-5">
+        <div className="space-y-1">
+          <h1 className="text-headline-md">Esqueceu a senha</h1>
+          <p className="text-body-sm text-ink-soft">Informe seu e-mail para receber o link de redefinição.</p>
+        </div>
+        {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
+        <form action={action} className="flex flex-col gap-3">
+          <label className="field">
+            <span className="field-label">E-mail</span>
+            <input className="input" type="email" name="email" placeholder="voce@email.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <SubmitButton disabled={!EMAIL_RE.test(email.trim())} className="btn w-full">Enviar link</SubmitButton>
+        </form>
+        {state?.ok && (
+          <div role="status" className="alert-success">
+            <MailReadIcon className="h-5 w-5 shrink-0" />
+            <p>{state.ok}</p>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

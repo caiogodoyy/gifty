@@ -3,43 +3,37 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { SubmitButton } from "./SubmitButton";
+import { PasswordChecklist, PasswordField } from "./PasswordField";
+import { ErrorAlert } from "./Alerts";
 import { resetPassword } from "@/lib/actions/auth";
-import { PASSWORD_RULES, passwordValid } from "@/lib/validation";
+import { passwordValid } from "@/lib/validation";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, action] = useActionState(resetPassword, undefined);
   const [password, setPassword] = useState("");
 
   return (
-    <form action={action} className="card space-y-4">
-      <h1 className="text-xl font-semibold">Nova senha</h1>
-      <input type="hidden" name="token" value={token} />
-      <input
-        className="input"
-        type="password"
-        name="password"
-        placeholder="Nova senha"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        autoComplete="new-password"
-        required
-      />
-      <ul className="space-y-0.5 text-xs" aria-live="polite">
-        {PASSWORD_RULES.map((r) => {
-          const ok = r.test(password);
-          return (
-            <li key={r.id} className={ok ? "text-sage-700" : "text-ink-soft"}>
-              {ok ? "✓" : "○"} {r.label}
-            </li>
-          );
-        })}
-      </ul>
+    <section className="card flex flex-col gap-4 !p-5">
+      <h1 className="text-headline-md">Nova senha</h1>
       {state?.error && (
-        <p className="text-sm text-terracotta-700">
+        <ErrorAlert>
           {state.error} <Link href="/forgot-password" className="underline">Pedir novo link</Link>
-        </p>
+        </ErrorAlert>
       )}
-      <SubmitButton disabled={!passwordValid(password)} className="btn w-full">Redefinir senha</SubmitButton>
-    </form>
+      <form action={action} className="flex flex-col gap-3">
+        <input type="hidden" name="token" value={token} />
+        <PasswordField
+          label="Nova senha"
+          name="password"
+          placeholder="Crie sua nova senha"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          required
+        />
+        <PasswordChecklist password={password} />
+        <SubmitButton disabled={!passwordValid(password)} className="btn w-full">Redefinir senha</SubmitButton>
+      </form>
+    </section>
   );
 }

@@ -1,54 +1,35 @@
 type P = { className?: string };
 const base = {
   width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-  strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
+  strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
 };
 
-export const UsersIcon = ({ className }: P) => (
-  <svg {...base} className={className}><circle cx="9" cy="8" r="3.2" /><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14c1.8.7 3 2.3 3 5" /></svg>
-);
-export const GiftIcon = ({ className }: P) => (
-  <svg {...base} className={className}><rect x="3.5" y="9" width="17" height="4" rx="1" /><path d="M5 13v7h14v-7M12 9v11" /><path d="M12 9c-2.5 0-4.5-.8-4.5-2.6C7.5 5 8.600 4 9.800 4c1.800 0 2.200 2.600 2.200 5zm0 0c2.500 0 4.500-.8 4.500-2.600C16.500 5 15.400 4 14.200 4 12.400 4 12 6.600 12 9z" /></svg>
-);
-export const UserIcon = ({ className }: P) => (
-  <svg {...base} className={className}><circle cx="12" cy="8" r="3.6" /><path d="M5 20c0-3.700 3.100-6 7-6s7 2.300 7 6" /></svg>
-);
-export const ChevronRight = ({ className }: P) => (
-  <svg {...base} className={className}><path d="m9 5 7 7-7 7" /></svg>
-);
-export const ChevronLeft = ({ className }: P) => (
-  <svg {...base} className={className}><path d="m15 5-7 7 7 7" /></svg>
-);
-export const PlusIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="M12 5v14M5 12h14" /></svg>
-);
-export const ExternalIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="M8 16 16 8M9 8h7v7" /></svg>
-);
-export const RulerIcon = ({ className }: P) => (
-  <svg {...base} className={className}><rect x="3" y="8" width="18" height="8" rx="1.500" /><path d="M7 8v3M11 8v4M15 8v3M19 8v4" /></svg>
-);
-export const HelpIcon = ({ className }: P) => (
-  <svg {...base} className={className}><circle cx="12" cy="12" r="9" /><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01" /></svg>
-);
-export const ShirtIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="m8 4-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3c-.5 1.300-1.800 2-4 2S8.500 5.300 8 4Z" /></svg>
-);
-export const PantsIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="M7 3h10l1 18h-5l-1-10-1 10H6L7 3Z" /><path d="M7 7h10" /></svg>
-);
-export const ShoeIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="M3 16V8l4 1.500c1 2 3 3 5 3h2c3 0 7 1 7 4v1H3v-2Z" /><path d="M3 18h18" /></svg>
-);
-export const LogoutIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" /></svg>
-);
-export const ImageIcon = ({ className }: P) => (
-  <svg {...base} className={className}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.800" /><path d="m4 18 5-5 4 4 3-3 4 4" /></svg>
-);
-export const CopyIcon = ({ className }: P) => (
-  <svg {...base} className={className}><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></svg>
-);
-export const CheckIcon = ({ className }: P) => (
-  <svg {...base} className={className}><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
-);
+const icon = (children: React.ReactNode) => {
+  const Icon = ({ className }: P) => <svg {...base} className={className}>{children}</svg>;
+  return Icon;
+};
+
+export const UsersIcon = icon(<><circle cx="9" cy="8" r="3.2" /><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14c1.8.7 3 2.3 3 5" /></>);
+export const GiftIcon = icon(<><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></>);
+export const UserIcon = icon(<><circle cx="12" cy="8" r="3.6" /><path d="M5 20c0-3.7 3.1-6 7-6s7 2.3 7 6" /></>);
+export const ChevronRight = icon(<path d="m9 5 7 7-7 7" />);
+export const ChevronDown = icon(<path d="m5 9 7 7 7-7" />);
+export const ArrowLeft = icon(<path d="M19 12H5M11 6l-6 6 6 6" />);
+export const CloseIcon = icon(<path d="M6 6l12 12M18 6 6 18" />);
+export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
+export const ExternalIcon = icon(<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />);
+export const RulerIcon = icon(<><rect x="3" y="8" width="18" height="8" rx="1.5" /><path d="M7 8v3M11 8v4M15 8v3M19 8v4" /></>);
+export const HelpIcon = icon(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" /></>);
+export const CopyIcon = icon(<><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></>);
+export const RefreshIcon = icon(<path d="M19.5 9A8 8 0 1 0 20 12M20 4v5h-5" />);
+export const CheckIcon = icon(<path d="m5 12.5 4.5 4.5L19 7.5" />);
+export const CheckCircleIcon = icon(<><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16 10" /></>);
+export const CircleIcon = icon(<circle cx="12" cy="12" r="9" />);
+export const PencilIcon = icon(<path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />);
+export const LockIcon = icon(<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>);
+export const WarningIcon = icon(<path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />);
+export const ErrorIcon = icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></>);
+export const EyeIcon = icon(<><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>);
+export const EyeOffIcon = icon(<><path d="M9.5 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.3M6.3 7.3A17 17 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4-.9M10 10a3 3 0 0 0 4 4M3.500 3.500l17 17" /></>);
+export const MailReadIcon = icon(<path d="m3 9 9-6 9 6v11H3V9Zm0 0 9 6 9-6" />);
+export const LinkOffIcon = icon(<path d="M9 17H7A5 5 0 0 1 7 7M15 7h2a5 5 0 0 1 3.500 8.500M8 12h4M3 3l18 18" />);

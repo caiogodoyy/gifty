@@ -19,12 +19,12 @@ export function ExpandableText({ text }: { text: string }) {
   }, [text, expanded]);
 
   return (
-    <div className="mt-0.5 text-sm">
+    <div className="w-full text-body-sm">
       <p ref={ref} className={`whitespace-pre-line break-words text-ink-soft ${expanded ? "" : "line-clamp-2"}`}>
         {text}
       </p>
       {truncated && (
-        <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="py-1 text-terracotta-600">
+        <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="-mb-2 inline-flex min-h-11 items-center rounded-sm text-label-sm text-primary-on">
           {expanded ? "Ver menos" : "Ver mais"}
         </button>
       )}

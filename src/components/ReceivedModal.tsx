@@ -6,7 +6,7 @@ import { GiftIcon } from "./Icons";
 import { Modal } from "./Modal";
 import { SubmitButton } from "./SubmitButton";
 
-const COLORS = ["#c4623f", "#8a9a7b", "#e8b84a", "#4a2c22", "#e59a7f", "#f472b6"];
+const COLORS = ["#bf6244", "#5f7b59", "#e8b84a", "#4a2c22", "#dbc1b9", "#e0e9db"];
 
 /** Confirmação de presente recebido: comemora e, ao confirmar, tira o desejo da lista. */
 export function ReceivedModal({ itemId, itemName, onClose }: { itemId: string; itemName: string; onClose: () => void }) {
@@ -25,8 +25,18 @@ export function ReceivedModal({ itemId, itemName, onClose }: { itemId: string; i
   }, []);
 
   return (
-    <>
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] !mt-0 overflow-hidden">
+    <Modal
+      title="Ganhou o presente?"
+      onClose={onClose}
+      className="pop-in"
+      centered
+      icon={
+        <span aria-hidden="true" className="gift-bounce inline-flex h-[72px] w-[72px] items-center justify-center rounded-full border border-outline bg-highlight text-primary">
+          <GiftIcon className="h-9 w-9" />
+        </span>
+      }
+    >
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
         {pieces.map((p, i) => (
           <span
             key={i}
@@ -43,26 +53,21 @@ export function ReceivedModal({ itemId, itemName, onClose }: { itemId: string; i
           />
         ))}
       </div>
-      <Modal title="Ganhou o presente?" onClose={onClose} className="pop-in">
-        <div aria-hidden="true" className="gift-bounce mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-600">
-          <GiftIcon className="h-8 w-8" />
-        </div>
-        <p className="break-words text-center text-sm text-ink-soft">
-          Que alegria! Ao confirmar, <strong className="text-ink">{itemName}</strong> vai sair da sua lista de desejos.
-        </p>
-        <form
-          action={async () => {
-            await deleteItem(itemId);
-            onClose();
-          }}
-          className="flex flex-wrap justify-center gap-2"
-        >
-          <button type="button" onClick={onClose} className="btn-outline">
-            Ainda não
-          </button>
-          <SubmitButton>Sim, recebi!</SubmitButton>
-        </form>
-      </Modal>
-    </>
+      <p className="break-words text-body-md text-ink-soft">
+        Ao confirmar, <strong className="text-ink">{itemName}</strong> vai sair da sua lista de desejos.
+      </p>
+      <form
+        action={async () => {
+          await deleteItem(itemId);
+          onClose();
+        }}
+        className="grid w-full grid-cols-2 gap-2 pt-1"
+      >
+        <button type="button" onClick={onClose} className="btn-secondary btn-sm">
+          Ainda não
+        </button>
+        <SubmitButton className="btn btn-sm">Sim, recebi!</SubmitButton>
+      </form>
+    </Modal>
   );
 }

@@ -6,40 +6,33 @@ import { ChevronRight, HelpIcon } from "@/components/Icons";
 import { requireUser } from "@/lib/auth";
 import { logout } from "@/lib/actions/auth";
 
-function Row({ href, icon, title, sub }: { href: string; icon: React.ReactNode; title: string; sub: string }) {
-  return (
-    <Link href={href} className="flex items-center gap-3 border-b border-cream-200 py-3 last:border-0">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-100 text-ink">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-bold">{title}</span>
-        <span className="block truncate text-sm text-ink-soft">{sub}</span>
-      </span>
-      <ChevronRight className="h-5 w-5 text-ink-soft" />
-    </Link>
-  );
-}
-
 export default async function ProfilePage() {
   const user = await requireUser();
   return (
     <>
-      <h1 className="page-title pt-2 text-center">Meu Perfil</h1>
-      <section className="flex flex-col items-center gap-1 text-center">
-        <Avatar name={user.name} emoji={user.avatarEmoji} size={88} />
-        <p className="mt-2 text-xl font-bold">{user.name}</p>
-        <p className="text-sm text-ink-soft">{user.email}</p>
+      <h1 className="page-title">Meu Perfil</h1>
+      <section className="card flex flex-col items-center gap-3 !p-5 text-center">
+        <Avatar name={user.name} emoji={user.avatarEmoji} size={80} />
+        <div className="w-full space-y-1">
+          <h2 className="section-title break-words">{user.name}</h2>
+          <p className="break-all text-body-sm text-ink-soft">{user.email}</p>
+        </div>
         <EditProfileButton name={user.name} email={user.email} emoji={user.avatarEmoji} />
       </section>
 
-      <nav>
+      <nav aria-label="Opções da conta" className="card divide-y divide-outline overflow-hidden !p-0">
         <MeasuresRow
           profile={{ shirtSize: user.shirtSize, pantsSize: user.pantsSize, shoeSize: user.shoeSize, notes: user.notes }}
         />
-        <Row href="/help" icon={<HelpIcon className="h-5 w-5" />} title="Ajuda & Suporte" sub="Como usar e por que usar o Gifty" />
+        <Link href="/help" className="flex min-h-14 items-center gap-3 px-4 py-3 focus-visible:ring-inset">
+          <HelpIcon className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
+          <span className="flex-1 text-title-md">Ajuda & Suporte</span>
+          <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
+        </Link>
       </nav>
 
-      <form action={logout} className="text-center">
-        <ConfirmButton message="Deseja sair da sua conta?" className="text-sm text-terracotta-600 hover:underline">
+      <form action={logout} className="flex justify-center">
+        <ConfirmButton title="Sair da conta?" message="Você vai precisar entrar de novo para ver suas listas." confirmLabel="Sair">
           Sair da conta
         </ConfirmButton>
       </form>

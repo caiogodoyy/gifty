@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   return (
     <>
-      <main className="mx-auto max-w-md space-y-5 px-4 pb-40">
+      <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pb-36">
         <AppHeader name={user.name} emoji={user.avatarEmoji} />
         {children}
       </main>

@@ -38,13 +38,9 @@ function Indicator() {
 
   if (!loading) return null;
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
-      <div className="h-1 overflow-hidden bg-terracotta-100">
-        <div className="nav-progress h-full w-1/3 bg-terracotta-600" />
-      </div>
-      <div className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 text-sm text-ink shadow-lg">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-terracotta-200 border-t-terracotta-600" />
-        Carregando…
+    <div role="status" aria-label="Carregando" className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
+      <div className="h-1 overflow-hidden bg-outline">
+        <div className="nav-progress h-full w-1/3 bg-primary" />
       </div>
     </div>
   );
