@@ -9,7 +9,7 @@ const stack: string[] = [];
 
 /**
  * Popup centralizado: escurece e bloqueia o fundo, trava o scroll da página
- * e fecha pelo X, pela tecla Esc ou clicando fora da caixa.
+ * e fecha pelo X ou pela tecla Esc (clicar fora da caixa não fecha).
  * Com `icon`, o título vai abaixo do ícone (confirmações e comemoração).
  * Só pode ser montado no cliente (usa portal no <body>).
  */
@@ -22,6 +22,7 @@ export function Modal({
   centered = false,
   role = "dialog",
   className = "",
+  dismissible = true,
 }: {
   title: string;
   onClose: () => void;
@@ -32,6 +33,8 @@ export function Modal({
   centered?: boolean;
   role?: "dialog" | "alertdialog";
   className?: string;
+  /** false: sem X nem Esc; o fechamento fica por conta dos botões do conteúdo. */
+  dismissible?: boolean;
 }) {
   const titleId = useId();
   const close = useRef(onClose);
@@ -41,7 +44,7 @@ export function Modal({
 
   useEffect(() => {
     stack.push(titleId);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && stack.at(-1) === titleId && close.current();
+    const onKey = (e: KeyboardEvent) => dismissible && e.key === "Escape" && stack.at(-1) === titleId && close.current();
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -50,9 +53,9 @@ export function Modal({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [titleId]);
+  }, [titleId, dismissible]);
 
-  const closeButton = (
+  const closeButton = dismissible && (
     <button
       type="button"
       onClick={onClose}
@@ -66,8 +69,6 @@ export function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-ink/45 p-4">
-      {/* clique fora da caixa; teclado e leitor de tela usam o X ou Esc */}
-      <button type="button" tabIndex={-1} aria-hidden="true" onClick={onClose} className="absolute inset-0 cursor-default" />
       <div
         role={role}
         aria-modal="true"
@@ -84,11 +85,13 @@ export function Modal({
           </div>
         ) : (
           <>
-            <div className={`flex w-full items-start ${centered ? "justify-end" : "justify-between"}`}>
-              {!centered && icon}
-              {closeButton}
-            </div>
-            {centered && <div className="-mt-6">{icon}</div>}
+            {(dismissible || !centered) && (
+              <div className={`flex w-full items-start ${centered ? "justify-end" : "justify-between"}`}>
+                {!centered && icon}
+                {closeButton}
+              </div>
+            )}
+            {centered && <div className={dismissible ? "-mt-6" : ""}>{icon}</div>}
             {heading}
           </>
         )}

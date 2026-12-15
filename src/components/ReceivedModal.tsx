@@ -30,6 +30,7 @@ export function ReceivedModal({ itemId, itemName, onClose }: { itemId: string; i
       onClose={onClose}
       className="pop-in"
       centered
+      dismissible={false}
       icon={
         <span aria-hidden="true" className="gift-bounce inline-flex h-[72px] w-[72px] items-center justify-center rounded-full border border-outline bg-highlight text-primary">
           <GiftIcon className="h-9 w-9" />

@@ -16,7 +16,7 @@ export function BottomNav() {
   const isActive = (href: string) =>
     path === href || path.startsWith(href + "/") || (href === "/profile" && path.startsWith("/help"));
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-outline bg-surface-card">
+    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-outline bg-surface-card">
       <ul className="grid grid-cols-3">
         {TABS.map(({ href, label, Icon }) => {
           const on = isActive(href);
