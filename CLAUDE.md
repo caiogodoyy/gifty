@@ -31,6 +31,7 @@
 | `AUTH_SECRET` | Segredo do JWT, mínimo 16 caracteres; `jwt.ts` lança erro se ausente/curto |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Envio do e-mail de redefinição via SMTP (nodemailer; porta padrão 465). Sem `SMTP_HOST` em dev, o link é impresso no console; em produção o envio falha |
 | `EMAIL_FROM` | Remetente (padrão: `SMTP_USER`) |
+| `SUPPORT_EMAIL` | Destino das mensagens de "Falar com o suporte" (padrão: `EMAIL_FROM`, depois `SMTP_USER`). A resposta vai para o e-mail de quem escreveu (`replyTo`) |
 | `APP_URL` | URL pública usada no link de redefinição (padrão `http://localhost:3000`) |
 
 ## Funcionalidades
@@ -44,6 +45,7 @@
 - **Confirmações:** ações destrutivas usam `ConfirmButton` (popup próprio, não `confirm()`), que envia o `<form>` pai ao confirmar. `Modal` usa portal no `<body>`, aceita popups empilhados (Esc fecha só o de cima).
 - **Voltar:** use sempre `components/PageBack.tsx` (link discreto com seta, sem fundo nem borda, com 44px de toque; rótulo = nome da tela de destino). Na lista de um membro (`groups/[id]/members/[userId]`), ele fica fixo abaixo do header durante a rolagem.
 - **Retorno visual:** a navegação troca de tela imediatamente e mostra `components/PageLoading.tsx` (barra no topo, spinner e "Carregando…", mantendo header e barra inferior) enquanto a página carrega. Há um `loading.tsx` em `(app)/`, `(app)/groups/` e `(app)/groups/[id]/`, porque cada um só cobre a troca entre os filhos diretos da pasta: rota nova aninhada precisa do seu. `components/NavigationProgress.tsx` (no layout raiz) mostra a barra do clique até a URL mudar (ou após 15 s), inclusive nas telas públicas; só detecta cliques em `<a>`. Envios de formulário usam `SubmitButton`/`ConfirmButton`, que mostram "Aguarde…".
+- **Ajuda & Suporte (`/help`, só logado):** segue o design do Stitch. `components/HelpCenter.tsx` (cliente) tem busca (sem acentos), 4 tópicos que filtram e as perguntas frequentes (lista fixa no próprio arquivo; ao mudar uma regra do app, revise as respostas). O cartão "Ainda precisa de ajuda?" abre `components/SupportButton.tsx` (popup com assunto e mensagem) que chama `sendSupportMessage` (`lib/actions/support.ts`): assunto ≤100 e mensagem ≤2000, e-mail à equipe com `replyTo` do usuário, no máximo 5 mensagens por usuário em 15 min (`lib/rateLimit.ts`, chave `support:user:<id>`).
 - **Perfil (`/profile`):** avatar (inicial do nome ou um emoji de `lib/avatars.ts` em `users.avatar_emoji`; fotos não são aceitas), nome, e-mail, "Editar Perfil" (popup com nome/e-mail/data de nascimento; o lápis no avatar abre "Escolher Avatar" e há um item "Alterar senha", cada um em popup próprio, em `components/ProfileSections.tsx`), "Meus Tamanhos" (popup que fecha ao salvar: blusa, calça, calçado + observações), "Ajuda & Suporte" (`/help`) e "Sair da conta". Não há seções de privacidade/notificações.
 - **Lista de desejos (`/wishlist`):** adicionar ("+ Desejo") e editar/remover itens em popup (`components/Modal.tsx`: fundo escurecido, scroll travado, fecha no X/Esc, nunca no clique fora; o formulário só é montado ao abrir) (só o nome é obrigatório, marcado com "*"; nome ≤70, descrição ≤500, link ≤500; link sem protocolo recebe `https://`; imagem opcional **somente por URL** em `items.image_url`; o app não armazena nenhuma imagem, e URLs `data:` são ignoradas). Nos cards (lista própria e de outros membros), a descrição é cortada em 2 linhas com "Ver mais"/"Ver menos" (`components/ExpandableText.tsx`). Na própria lista, o botão redondo de check ("Recebi o presente", no canto do card) abre um popup de confirmação com confetes, no estilo do FichaFit (`components/ReceivedModal.tsx`; sem X nem Esc: só fecha pelo "Ainda não", via `dismissible={false}` do `Modal`) e, ao confirmar, exclui o item (`deleteItem`, que também apaga a reserva sem revelá-la ao dono; não há histórico de presentes recebidos). A lista é **por usuário** e aparece em todos os grupos dele.
 - **Reserva secreta:** outros membros reservam itens na página do membro; card amarelo com selo "Reservado por você" ou "Reservado · Nome". O dono nunca vê reservas. Só quem reservou pode cancelar (o criador do grupo não tem poder sobre reservas alheias). Uma reserva vale para o item em todos os grupos (PK `itemId`). Na página de um membro, o nome de quem reservou só aparece se essa pessoa estiver no grupo da URL; senão o selo é só "Reservado", sem nome. Quando quem reservou e o dono do item deixam de compartilhar qualquer grupo (sair, remoção, `deleteGroup`), a reserva é apagada por `pruneOrphanReservations` (`lib/access.ts`, usada no `db.batch` das actions de grupo). Reservar e cancelar são otimistas (`useOptimistic` em `components/MemberItem.tsx`, que é cliente: a página só passa a ele campos visíveis ao visitante, nunca o nome de quem reservou fora do grupo).
@@ -62,7 +64,7 @@ IDs são `crypto.randomUUID()` (text); datas são `integer` modo `timestamp`.
 - `reservations` — PK itemId (uma reserva por item), reservedBy → users, createdAt
 - `password_resets` — PK tokenHash (SHA-256), userId → users (cascade), expiresAt
 - `email_changes` — PK tokenHash (SHA-256), userId → users (cascade), newEmail, expiresAt (troca de e-mail pendente de confirmação)
-- `login_attempts` — PK key (`login:email:<e-mail>`, `login:ip:<ip>`, `password:user:<id>`), count, resetAt (falhas na janela de 15 min; as vencidas são apagadas a cada nova falha; ver `lib/rateLimit.ts`)
+- `login_attempts` — PK key (`login:email:<e-mail>`, `login:ip:<ip>`, `password:user:<id>`, `support:user:<id>`), count, resetAt (falhas na janela de 15 min; as vencidas são apagadas a cada nova falha; ver `lib/rateLimit.ts`)
 - `secret_santa` — PK (groupId, giverId), receiverId, createdAt
 
 ## Estrutura
@@ -88,7 +90,7 @@ src/
 │   ├── inviteCode.ts      makeCode e formatCode do código de convite (testado em inviteCode.test.ts)
 │   ├── secretSanta.ts     drawSecretSanta: embaralhamento Fisher-Yates + ciclo único
 │   ├── secretSanta.test.ts testes do sorteio
-│   └── actions/           Server Actions ("use server"): auth, profile, groups, wishlist
+│   └── actions/           Server Actions ("use server"): auth, profile, groups, wishlist, support
 ├── proxy.ts               (antigo middleware) protege /groups, /wishlist, /profile, /help; redireciona /login e /register se logado; /forgot-password, /reset-password e /confirm-email são públicas
 ├── components/            formulários, Logo, AuthShell, Nav, Modal, MemberItem, SecretSantaForm, ConfirmButton etc.
 └── app/
