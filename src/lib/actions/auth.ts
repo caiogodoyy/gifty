@@ -4,11 +4,12 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { passwordResets, users } from "@/db/schema";
+import { emailChanges, passwordResets, users } from "@/db/schema";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 import { birthDateValid } from "@/lib/birthday";
 import { createSession, destroySession } from "@/lib/auth";
 import { findValidReset } from "@/lib/passwordReset";
+import { findValidEmailChange } from "@/lib/emailChange";
 import { hashToken, newResetToken } from "@/lib/resetToken";
 import { appUrl, sendMail } from "@/lib/mail";
 import { resetPasswordEmail } from "@/lib/resetPasswordEmail";
@@ -107,4 +108,21 @@ export async function resetPassword(_: FormState, formData: FormData): Promise<F
     db.delete(passwordResets).where(eq(passwordResets.userId, reset.userId)),
   ]);
   redirect("/login?reset=1");
+}
+
+/** Confirma a troca de e-mail pelo link enviado ao endereço novo (não exige sessão: o token prova a posse). */
+export async function confirmEmail(_: FormState & { ok?: string }, formData: FormData): Promise<FormState & { ok?: string }> {
+  const change = await findValidEmailChange(str(formData.get("token")));
+  if (!change) return { error: "Link inválido ou expirado. Peça a troca de novo no seu perfil." };
+
+  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, change.newEmail)).limit(1);
+  if (taken && taken.id !== change.userId) {
+    await db.delete(emailChanges).where(eq(emailChanges.userId, change.userId));
+    return { error: "Este e-mail já foi cadastrado por outra conta." };
+  }
+  await db.batch([
+    db.update(users).set({ email: change.newEmail }).where(eq(users.id, change.userId)),
+    db.delete(emailChanges).where(eq(emailChanges.userId, change.userId)),
+  ]);
+  return { ok: "E-mail confirmado! Use o novo endereço para entrar." };
 }

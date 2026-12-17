@@ -72,3 +72,11 @@ export const passwordResets = sqliteTable("password_resets", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
 });
+
+// Troca de e-mail pendente de confirmação. Guarda só o SHA-256 do token enviado ao NOVO e-mail; uso único e expira.
+export const emailChanges = sqliteTable("email_changes", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  newEmail: text("new_email").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});

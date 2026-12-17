@@ -21,7 +21,7 @@ export function AccountForm({ name, email, birthDate }: { name: string; email: s
   return (
     <form action={action} {...validation} className="flex flex-col gap-3">
       {state?.error && <ErrorAlert>{state.error}</ErrorAlert>}
-      {state && !state.error && <p role="status" className="alert-success">Alterações salvas.</p>}
+      {state && !state.error && <p role="status" className="alert-success">{state.ok ?? "Alterações salvas."}</p>}
       <label className="field">
         <span className="field-label">Nome</span>
         <input className="input" name="name" value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="name" required />

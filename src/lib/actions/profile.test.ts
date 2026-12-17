@@ -1,14 +1,16 @@
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { emailChanges, users } from "@/db/schema";
 import { createTables, form, loginAs, makeUser, PASSWORD, resetData } from "@/test/db";
+import { confirmEmail } from "./auth";
 import { changePassword, setAvatarEmoji, updateAccount, updateProfile } from "./profile";
 
 const ana = async () => (await db.select().from(users).where(eq(users.id, "ana")))[0];
 
 beforeAll(createTables);
+afterEach(() => vi.restoreAllMocks());
 beforeEach(async () => {
   await resetData();
   await makeUser("ana");
@@ -41,14 +43,55 @@ describe("perfil", () => {
     expect((await ana()).birthDate).toBe("1990-12-20");
   });
 
-  it("troca o nome sem senha, mas exige a senha para trocar o e-mail", async () => {
+  it("troca o nome sem senha, mas exige a senha para pedir a troca do e-mail", async () => {
     await updateAccount(undefined, form({ name: "Ana Maria", email: "ana@teste.com", birthDate: "1990-12-20" }));
     expect((await ana()).name).toBe("Ana Maria");
 
     const base = { name: "Ana", email: "novo@teste.com", birthDate: "1990-12-20" };
     expect(await updateAccount(undefined, form(base))).toHaveProperty("error", expect.stringContaining("senha atual"));
-    await updateAccount(undefined, form({ ...base, currentPassword: PASSWORD }));
+    expect(await db.select().from(emailChanges)).toHaveLength(0);
+  });
+
+  it("só troca o e-mail depois de confirmado pelo link enviado ao endereço novo", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const base = { name: "Ana", email: "Novo@Teste.com", birthDate: "1990-12-20", currentPassword: PASSWORD };
+    expect(await updateAccount(undefined, form(base))).toHaveProperty("ok", expect.stringContaining("novo@teste.com"));
+    expect((await ana()).email).toBe("ana@teste.com");
+    expect(String(log.mock.calls.at(-1)?.[0])).toContain("Para: novo@teste.com");
+    const token = /token=([\w-]+)/.exec(String(log.mock.calls.at(-1)?.[0]))![1];
+
+    expect(await confirmEmail({}, form({ token: "invalido" }))).toHaveProperty("error");
+    expect(await confirmEmail({}, form({ token }))).toHaveProperty("ok");
     expect((await ana()).email).toBe("novo@teste.com");
+    expect(await confirmEmail({}, form({ token }))).toHaveProperty("error"); // uso único
+  });
+
+  it("não envia outro link de confirmação dentro do intervalo mínimo e invalida o anterior", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const base = { name: "Ana", birthDate: "1990-12-20", currentPassword: PASSWORD };
+    await updateAccount(undefined, form({ ...base, email: "um@teste.com" }));
+    expect(await updateAccount(undefined, form({ ...base, email: "dois@teste.com" }))).toHaveProperty("error", expect.stringContaining("Aguarde"));
+    expect(log).toHaveBeenCalledOnce();
+
+    const first = /token=([\w-]+)/.exec(String(log.mock.calls[0][0]))![1];
+    await db.update(emailChanges).set({ expiresAt: new Date(Date.now() + 30 * 60_000) }); // pedido feito há 30 min
+    await updateAccount(undefined, form({ ...base, email: "dois@teste.com" }));
+    expect(await confirmEmail({}, form({ token: first }))).toHaveProperty("error");
+  });
+
+  it("recusa link de confirmação vencido ou de e-mail que passou a ter dono", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const base = { name: "Ana", birthDate: "1990-12-20", currentPassword: PASSWORD };
+    await updateAccount(undefined, form({ ...base, email: "novo@teste.com" }));
+    const token = /token=([\w-]+)/.exec(String(vi.mocked(console.log).mock.calls.at(-1)?.[0]))![1];
+
+    await db.update(users).set({ email: "novo@teste.com" }).where(eq(users.id, "bia"));
+    expect(await confirmEmail({}, form({ token }))).toHaveProperty("error", expect.stringContaining("outra conta"));
+    expect((await ana()).email).toBe("ana@teste.com");
+
+    await updateAccount(undefined, form({ ...base, email: "outro@teste.com" }));
+    await db.update(emailChanges).set({ expiresAt: new Date(Date.now() - 60_000) });
+    expect(await confirmEmail({}, form({ token }))).toHaveProperty("error");
   });
 
   it.each<Record<string, string>>([

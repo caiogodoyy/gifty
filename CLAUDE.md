@@ -34,8 +34,9 @@
 | `APP_URL` | URL pública usada no link de redefinição (padrão `http://localhost:3000`) |
 
 ## Funcionalidades
-- **Conta:** cadastro em 2 etapas (nome, e-mail e senha; depois data de nascimento, obrigatória, e tamanhos de blusa, calça e calçado, opcionais e sem indicação disso na tela) e login com e-mail e senha; sessão JWT de 30 dias. Senha: 8+ caracteres, letras, números e ao menos uma maiúscula (`lib/validation.ts`, também usada para validação em tempo real nos formulários). Em `/profile` é possível editar nome/e-mail/data de nascimento (trocar e-mail exige senha atual) e alterar a senha.
-- **Esqueci a senha:** `/forgot-password` envia um link (`/reset-password?token=...`) válido por 15 min e de uso único; só o SHA-256 do token fica em `password_resets`. A resposta é a mesma exista o e-mail ou não. A página `/reset-password` valida o token ao abrir (`findValidReset`) e mostra "Link inválido ou expirado" se ele faltar, já tiver sido usado ou estiver vencido; a action valida de novo no envio. Pedir novo link invalida os anteriores; há intervalo mínimo de 60 s por usuário (`RESET_COOLDOWN_SECONDS` em `actions/auth.ts`): dentro dele nada é enviado e a resposta é a mesma (sem aviso do servidor, para não revelar quem tem conta); a tela (`ForgotPasswordForm`) desabilita o botão por 60 s após qualquer envio, com "Reenviar em Ns". O e-mail (`lib/resetPasswordEmail.ts`) usa a logo em PNG (`APP_URL` + `/web-app-manifest-192x192.png`), pois clientes de e-mail não aceitam SVG e a imagem só carrega com `APP_URL` público; redefinir apaga todos os tokens do usuário. Sessões JWT já emitidas **não** são invalidadas.
+- **Conta:** cadastro em 2 etapas (nome, e-mail e senha; depois data de nascimento, obrigatória, e tamanhos de blusa, calça e calçado, opcionais e sem indicação disso na tela) e login com e-mail e senha; sessão JWT de 30 dias. Senha: 8+ caracteres, letras, números e ao menos uma maiúscula (`lib/validation.ts`, também usada para validação em tempo real nos formulários). Em `/profile` é possível editar nome/e-mail/data de nascimento e alterar a senha. Trocar o e-mail exige a senha atual e **confirmação por link enviado ao endereço novo**: nome e nascimento valem na hora, mas o e-mail só muda quando o link é confirmado.
+- **Esqueci a senha:** `/forgot-password` envia um link (`/reset-password?token=...`) válido por 15 min e de uso único; só o SHA-256 do token fica em `password_resets`. A resposta é a mesma exista o e-mail ou não. A página `/reset-password` valida o token ao abrir (`findValidReset`) e mostra "Link inválido ou expirado" se ele faltar, já tiver sido usado ou estiver vencido; a action valida de novo no envio. Pedir novo link invalida os anteriores; há intervalo mínimo de 60 s por usuário (`RESET_COOLDOWN_SECONDS` em `actions/auth.ts`): dentro dele nada é enviado e a resposta é a mesma (sem aviso do servidor, para não revelar quem tem conta); a tela (`ForgotPasswordForm`) desabilita o botão por 60 s após qualquer envio, com "Reenviar em Ns". O e-mail (`lib/resetPasswordEmail.ts`) usa a logo em PNG (`APP_URL` + `/web-app-manifest-192x192.png`), pois clientes de e-mail não aceitam SVG; a imagem só aparece com `APP_URL` público (o Gmail não alcança `localhost`; sem ela o e-mail mostra o texto alternativo "Gifty"); redefinir apaga todos os tokens do usuário. Sessões JWT já emitidas **não** são invalidadas.
+- **Troca de e-mail:** `updateAccount` valida senha atual e unicidade, grava o pedido em `email_changes` (só o SHA-256 do token; vale 60 min, uso único, o pedido mais recente invalida os anteriores) e envia `lib/confirmEmailEmail.ts` ao endereço novo; intervalo mínimo de 60 s (aqui o erro "Aguarde 1 minuto" aparece, pois o usuário está logado). A página pública `/confirm-email?token=...` mostra um botão e só confirma ao clicar (leitores de e-mail que pré-visitam links não confirmam sozinhos); `confirmEmail` (em `actions/auth.ts`, sem `requireUser`: o token prova a posse do e-mail) confere de novo se o e-mail continua livre. Sessões JWT existentes seguem valendo. Os e-mails compartilham `lib/emailLayout.ts`.
 - **Campos obrigatórios:** use sempre `components/useRequiredFields.tsx` (espalhar no `<form>` e marcar os campos com `required`): no envio, o que estiver vazio ou inválido ganha contorno vermelho e treme, sem enviar. Não desabilite o botão de envio por campo faltando. A action continua validando no servidor. Contas antigas podem não ter nascimento/tamanhos; no perfil a data de nascimento é obrigatória para salvar os dados da conta. Os tamanhos são opcionais no cadastro e no perfil.
 - **UI (mobile-first, coluna `max-w-md`):** segue as telas do projeto "Gifty Listas de Presentes" no Google Stitch. Header fixo com logo + avatar, barra inferior fixa (Grupos / Minha Lista / Perfil) em `components/Nav.tsx`, sempre de ponta a ponta da tela e botões flutuantes (`FloatingBar`/`FloatingButton`) que abrem popups (`components/Modal.tsx`): "+ Desejo" (`AddItemButton`) e, em Grupos, "Entrar em grupo" e "+ Criar grupo" (`GroupActionButtons`; ocultos ao atingir `MAX_GROUPS`; sem grupos, as caixas de criar/entrar aparecem inline). A seleção de texto é bloqueada, exceto no código de convite, no título e na descrição do desejo e nos campos de formulário. O zoom da página é bloqueado (viewport em `app/layout.tsx` + `touch-action` em `globals.css`). Tokens (cores, tipografia Inter, raios, sombras) em `tailwind.config.ts`; classes em `globals.css`.
 - **Orientação:** `site.webmanifest` tem `"orientation": "portrait"` (trava só no app instalado); no navegador a página pode girar.
@@ -60,6 +61,7 @@ IDs são `crypto.randomUUID()` (text); datas são `integer` modo `timestamp`.
 - `items` — id, userId → users (cascade), name, description, url, imageUrl, createdAt
 - `reservations` — PK itemId (uma reserva por item), reservedBy → users, createdAt
 - `password_resets` — PK tokenHash (SHA-256), userId → users (cascade), expiresAt
+- `email_changes` — PK tokenHash (SHA-256), userId → users (cascade), newEmail, expiresAt (troca de e-mail pendente de confirmação)
 - `secret_santa` — PK (groupId, giverId), receiverId, createdAt
 
 ## Estrutura
@@ -75,6 +77,9 @@ src/
 │   ├── resetToken.ts      newResetToken/hashToken (redefinição de senha; testado em resetToken.test.ts)
 │   ├── passwordReset.ts   findValidReset: token de redefinição ainda válido (server-only; testado em passwordReset.test.ts)
 │   ├── mail.ts            sendMail (SMTP via nodemailer) e appUrl
+│   ├── emailLayout.ts     estrutura HTML comum dos e-mails (logo, cartão, botão, rodapé)
+│   ├── emailChange.ts     findValidEmailChange: troca de e-mail ainda válida (server-only)
+│   ├── confirmEmailEmail.ts  e-mail de confirmação da troca de e-mail (testado em confirmEmailEmail.test.ts)
 │   ├── resetPasswordEmail.ts  e-mail de redefinição de senha (HTML com tabelas e estilos inline, versão texto; testado em resetPasswordEmail.test.ts)
 │   ├── validation.ts      EMAIL_RE, PASSWORD_RULES, passwordValid (usado no cliente e servidor)
 │   ├── birthday.ts        validação da data de nascimento e dias até o aniversário (testado em birthday.test.ts)
@@ -82,10 +87,10 @@ src/
 │   ├── secretSanta.ts     drawSecretSanta: embaralhamento Fisher-Yates + ciclo único
 │   ├── secretSanta.test.ts testes do sorteio
 │   └── actions/           Server Actions ("use server"): auth, profile, groups, wishlist
-├── proxy.ts               (antigo middleware) protege /groups, /wishlist, /profile, /help; redireciona /login e /register se logado; /forgot-password e /reset-password são públicas
+├── proxy.ts               (antigo middleware) protege /groups, /wishlist, /profile, /help; redireciona /login e /register se logado; /forgot-password, /reset-password e /confirm-email são públicas
 ├── components/            formulários, Logo, AuthShell, Nav, Modal, MemberItem, SecretSantaForm, ConfirmButton etc.
 └── app/
-    ├── page.tsx, login/, register/, forgot-password/, reset-password/ (públicas)
+    ├── page.tsx, login/, register/, forgot-password/, reset-password/, confirm-email/ (públicas)
     └── (app)/             layout autenticado: groups, groups/[id], groups/[id]/members/[userId], wishlist, profile, help
 ```
 
@@ -115,4 +120,4 @@ src/
 - CodeQL e Sonar são gratuitos enquanto o repositório for público (o Sonar tem limite de linhas em projetos privados).
 
 ## Deploy
-Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverExternalPackages`.
+Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` (também a cada tabela nova, como `email_changes`) localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverExternalPackages`.

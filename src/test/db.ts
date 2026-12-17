@@ -20,8 +20,8 @@ export async function createTables() {
 
 export async function resetData() {
   await destroySession();
-  const { passwordResets, secretSanta, reservations, items, groupMembers, groups, users } = schema;
-  for (const table of [passwordResets, secretSanta, reservations, items, groupMembers, groups, users]) {
+  const { passwordResets, emailChanges, secretSanta, reservations, items, groupMembers, groups, users } = schema;
+  for (const table of [passwordResets, emailChanges, secretSanta, reservations, items, groupMembers, groups, users]) {
     await db.delete(table);
   }
 }
