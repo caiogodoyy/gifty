@@ -17,6 +17,7 @@ afterEach(() => vi.restoreAllMocks());
 
 /** Pede o link e devolve o token impresso no console (sem SMTP o e-mail não é enviado). */
 async function requestToken() {
+  await db.update(passwordResets).set({ expiresAt: new Date(Date.now() - 60_000) }); // fora do intervalo mínimo
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   await forgotPassword(undefined, form({ email: "ana@teste.com" }));
   return /token=([\w-]+)/.exec(String(log.mock.calls.at(-1)?.[0]))![1];
@@ -108,6 +109,15 @@ describe("redefinição de senha", () => {
     const rows = await db.select().from(passwordResets);
     expect(rows.map((r) => r.tokenHash)).toEqual([hashToken(second)]);
     expect(await resetPassword(undefined, form({ token: first, password: "Outra1234" }))).toHaveProperty("error");
+  });
+
+  it("não envia outro link dentro do intervalo mínimo", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const first = await forgotPassword(undefined, form({ email: "ana@teste.com" }));
+    const second = await forgotPassword(undefined, form({ email: "ana@teste.com" }));
+    expect(second).toEqual(first);
+    expect(log).toHaveBeenCalledOnce();
+    expect(await db.select().from(passwordResets)).toHaveLength(1);
   });
 
   it("troca a senha uma única vez", async () => {

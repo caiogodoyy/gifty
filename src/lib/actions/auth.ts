@@ -11,8 +11,10 @@ import { createSession, destroySession } from "@/lib/auth";
 import { findValidReset } from "@/lib/passwordReset";
 import { hashToken, newResetToken } from "@/lib/resetToken";
 import { appUrl, sendMail } from "@/lib/mail";
+import { resetPasswordEmail } from "@/lib/resetPasswordEmail";
 
 const RESET_MINUTES = 15;
+const RESET_COOLDOWN_SECONDS = 60; // intervalo mínimo entre pedidos de link
 // hash sem senha correspondente conhecida; precisa ter os 60 caracteres do bcrypt, senão a comparação retorna na hora
 const FAKE_HASH = `$2a$10$${"invalid".repeat(7)}inva`;
 
@@ -33,7 +35,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   if (!passwordValid(password)) return { error: "A senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula.", step: 1 };
   if (!birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
 
-  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [existing] = await db.select({ id: users.id, name: users.name }).from(users).where(eq(users.email, email)).limit(1);
   if (existing) return { error: "Este e-mail já está cadastrado.", step: 1 };
 
   const id = crypto.randomUUID();
@@ -61,12 +63,20 @@ export async function logout() {
   redirect("/login");
 }
 
+/** Já existe um link pedido há menos de RESET_COOLDOWN_SECONDS? (o pedido é `expiresAt` menos a validade) */
+async function recentReset(userId: string) {
+  const [last] = await db.select({ expiresAt: passwordResets.expiresAt }).from(passwordResets).where(eq(passwordResets.userId, userId)).limit(1);
+  if (!last) return false;
+  const requestedAt = last.expiresAt.getTime() - RESET_MINUTES * 60_000;
+  return Date.now() - requestedAt < RESET_COOLDOWN_SECONDS * 1000;
+}
+
 export async function forgotPassword(_: (FormState & { ok?: string }) | undefined, formData: FormData): Promise<FormState & { ok?: string }> {
   const email = str(formData.get("email")).toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "E-mail inválido." };
 
-  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
-  if (user) {
+  const [user] = await db.select({ id: users.id, name: users.name }).from(users).where(eq(users.email, email)).limit(1);
+  if (user && !(await recentReset(user.id))) {
     const token = newResetToken();
     await db.batch([
       db.delete(passwordResets).where(eq(passwordResets.userId, user.id)), // só o link mais recente vale
@@ -77,12 +87,8 @@ export async function forgotPassword(_: (FormState & { ok?: string }) | undefine
       }),
     ]);
     const link = `${appUrl()}/reset-password?token=${token}`;
-    await sendMail({
-      to: email,
-      subject: "Gifty: redefinição de senha",
-      text: `Para criar uma nova senha, acesse o link (válido por ${RESET_MINUTES} minutos):\n${link}\n\nSe você não pediu isso, ignore este e-mail.`,
-      html: `<p>Para criar uma nova senha, <a href="${link}">clique aqui</a> (válido por ${RESET_MINUTES} minutos).</p><p>Se você não pediu isso, ignore este e-mail.</p>`,
-    });
+    const { html, text } = resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES, logoUrl: `${appUrl()}/web-app-manifest-192x192.png` });
+    await sendMail({ to: email, subject: "Redefina sua senha do Gifty", html, text });
   }
   // mesma resposta exista o e-mail ou não, para não revelar quem tem conta
   return { ok: "Se esse e-mail estiver cadastrado, enviamos um link para redefinir a senha." };
