@@ -1,10 +1,12 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { emailChanges, passwordResets, users } from "@/db/schema";
+import { clearFailures, isBlocked, recordFailure } from "@/lib/rateLimit";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 import { birthDateValid } from "@/lib/birthday";
 import { createSession, destroySession } from "@/lib/auth";
@@ -18,6 +20,15 @@ const RESET_MINUTES = 15;
 const RESET_COOLDOWN_SECONDS = 60; // intervalo mínimo entre pedidos de link
 // hash sem senha correspondente conhecida; precisa ter os 60 caracteres do bcrypt, senão a comparação retorna na hora
 const FAKE_HASH = `$2a$10$${"invalid".repeat(7)}inva`;
+
+const LOGIN_MAX_PER_EMAIL = 5; // falhas por e-mail na janela de 15 min
+const LOGIN_MAX_PER_IP = 20; // falhas por IP na janela de 15 min
+const TOO_MANY = "Muitas tentativas. Tente novamente em alguns minutos.";
+
+async function clientIp() {
+  const h = await headers();
+  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "desconhecido";
+}
 
 export type FormState = { error?: string; step?: 1 } | undefined; // step: etapa do cadastro onde está o erro
 
@@ -49,12 +60,21 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   const email = str(formData.get("email")).toLowerCase();
   const password = typeof formData.get("password") === "string" ? (formData.get("password") as string) : "";
 
+  // o limite vale também para e-mails que não existem, então a resposta não revela quem tem conta
+  const emailKey = `login:email:${email}`;
+  const ipKey = `login:ip:${await clientIp()}`;
+  if ((await isBlocked(emailKey, LOGIN_MAX_PER_EMAIL)) || (await isBlocked(ipKey, LOGIN_MAX_PER_IP))) return { error: TOO_MANY };
+
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   // compara sempre, para não vazar a existência do e-mail pelo tempo de resposta
   const hash = user?.passwordHash ?? FAKE_HASH;
   const ok = await bcrypt.compare(password, hash);
-  if (!user || !ok) return { error: "E-mail ou senha incorretos." };
+  if (!user || !ok) {
+    await Promise.all([recordFailure(emailKey), recordFailure(ipKey)]);
+    return { error: "E-mail ou senha incorretos." };
+  }
 
+  await clearFailures(emailKey);
   await createSession(user.id);
   redirect("/groups");
 }
@@ -104,7 +124,8 @@ export async function resetPassword(_: FormState, formData: FormData): Promise<F
   if (!reset) return { error: "Link inválido ou expirado. Peça um novo." };
 
   await db.batch([
-    db.update(users).set({ passwordHash: await bcrypt.hash(password, 10) }).where(eq(users.id, reset.userId)),
+    // sessionVersion + 1: os logins já abertos (inclusive de quem roubou a senha) deixam de valer
+    db.update(users).set({ passwordHash: await bcrypt.hash(password, 10), sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, reset.userId)),
     db.delete(passwordResets).where(eq(passwordResets.userId, reset.userId)),
   ]);
   redirect("/login?reset=1");
@@ -121,7 +142,7 @@ export async function confirmEmail(_: FormState & { ok?: string }, formData: For
     return { error: "Este e-mail já foi cadastrado por outra conta." };
   }
   await db.batch([
-    db.update(users).set({ email: change.newEmail }).where(eq(users.id, change.userId)),
+    db.update(users).set({ email: change.newEmail, sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, change.userId)),
     db.delete(emailChanges).where(eq(emailChanges.userId, change.userId)),
   ]);
   return { ok: "E-mail confirmado! Use o novo endereço para entrar." };

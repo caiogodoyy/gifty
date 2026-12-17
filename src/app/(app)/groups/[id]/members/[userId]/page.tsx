@@ -21,7 +21,12 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
   const ids = new Set(rows.map((r) => r.userId));
   if (!ids.has(viewer.id) || !ids.has(params.userId)) notFound();
 
-  const [member] = await db.select().from(users).where(eq(users.id, params.userId)).limit(1);
+  // só o que a tela mostra: nunca e-mail, hash de senha nem data de nascimento de outro membro
+  const [member] = await db
+    .select({ id: users.id, name: users.name, avatarEmoji: users.avatarEmoji, shirtSize: users.shirtSize, pantsSize: users.pantsSize, shoeSize: users.shoeSize, notes: users.notes })
+    .from(users)
+    .where(eq(users.id, params.userId))
+    .limit(1);
   const [group] = await db.select().from(groups).where(eq(groups.id, params.id)).limit(1);
   if (!member || !group) notFound();
 

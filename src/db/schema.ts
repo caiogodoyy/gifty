@@ -13,6 +13,7 @@ export const users = sqliteTable("users", {
   notes: text("notes"),
   birthDate: text("birth_date"), // opcional, "AAAA-MM-DD"
   avatarEmoji: text("avatar_emoji"), // emoji escolhido; null = inicial do nome
+  sessionVersion: integer("session_version").notNull().default(0), // sobe ao trocar senha/e-mail: invalida os JWTs emitidos antes
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(now),
 });
 
@@ -79,4 +80,11 @@ export const emailChanges = sqliteTable("email_changes", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   newEmail: text("new_email").notNull(),
   expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+
+// Tentativas de login que falharam, por chave (e-mail ou IP), dentro de uma janela de tempo.
+export const loginAttempts = sqliteTable("login_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  resetAt: integer("reset_at", { mode: "timestamp" }).notNull(),
 });

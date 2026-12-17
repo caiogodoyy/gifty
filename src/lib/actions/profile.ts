@@ -1,11 +1,12 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { emailChanges, users } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
+import { createSession, passwordHashOf, requireUser } from "@/lib/auth";
+import { clearFailures, isBlocked, recordFailure } from "@/lib/rateLimit";
 import { EMAIL_RE, passwordValid } from "@/lib/validation";
 import { birthDateValid } from "@/lib/birthday";
 import { AVATAR_EMOJIS } from "@/lib/avatars";
@@ -16,6 +17,21 @@ import type { FormState } from "./auth";
 
 const EMAIL_CHANGE_MINUTES = 60;
 const EMAIL_CHANGE_COOLDOWN_SECONDS = 60; // intervalo mínimo entre pedidos de confirmação
+
+const PASSWORD_MAX_FAILURES = 5; // senhas atuais erradas por usuário na janela de 15 min
+const TOO_MANY = "Muitas tentativas. Tente novamente em alguns minutos.";
+
+/** Confere a senha atual com limite de tentativas (protege contra quem usa uma sessão alheia aberta). */
+async function currentPasswordOk(userId: string, password: string) {
+  const key = `password:user:${userId}`;
+  if (await isBlocked(key, PASSWORD_MAX_FAILURES)) return "blocked" as const;
+  if (await bcrypt.compare(password, await passwordHashOf(userId))) {
+    await clearFailures(key);
+    return "ok" as const;
+  }
+  await recordFailure(key);
+  return "wrong" as const;
+}
 
 const field = (f: FormData, k: string, max: number) => {
   const v = f.get(k);
@@ -72,8 +88,9 @@ export async function updateAccount(_: FormState, formData: FormData): Promise<(
 
   const emailChanged = email !== user.email;
   if (emailChanged) {
-    if (!(await bcrypt.compare(currentPassword, user.passwordHash)))
-      return { error: "Para alterar o e-mail, informe sua senha atual corretamente." };
+    const check = await currentPasswordOk(user.id, currentPassword);
+    if (check === "blocked") return { error: TOO_MANY };
+    if (check === "wrong") return { error: "Para alterar o e-mail, informe sua senha atual corretamente." };
     const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     if (taken) return { error: "Este e-mail já está cadastrado." };
     if (await recentEmailChange(user.id)) return { error: "Aguarde 1 minuto para pedir outro link de confirmação." };
@@ -104,10 +121,16 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   const currentPassword = text(formData, "currentPassword");
   const newPassword = text(formData, "newPassword");
 
-  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) return { error: "Senha atual incorreta." };
+  const check = await currentPasswordOk(user.id, currentPassword);
+  if (check === "blocked") return { error: TOO_MANY };
+  if (check === "wrong") return { error: "Senha atual incorreta." };
   if (!passwordValid(newPassword))
     return { error: "A nova senha precisa ter 8+ caracteres, letras, números e uma letra maiúscula." };
 
-  await db.update(users).set({ passwordHash: await bcrypt.hash(newPassword, 10) }).where(eq(users.id, user.id));
+  await db
+    .update(users)
+    .set({ passwordHash: await bcrypt.hash(newPassword, 10), sessionVersion: sql`${users.sessionVersion} + 1` })
+    .where(eq(users.id, user.id));
+  await createSession(user.id); // mantém este aparelho logado; os demais caem
   return { error: undefined };
 }

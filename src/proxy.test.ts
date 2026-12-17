@@ -25,6 +25,6 @@ describe("proxy", () => {
     const token = await signToken("ana");
     expect(await visit("/login", token)).toBe("/groups");
     expect(await visit("/profile", token)).toBeNull();
-    expect(await verifyToken(token)).toBe("ana");
+    expect(await verifyToken(token)).toEqual({ userId: "ana", version: 0 });
   });
 });

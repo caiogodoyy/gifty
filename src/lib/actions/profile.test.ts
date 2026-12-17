@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import { emailChanges, users } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import { createTables, form, loginAs, makeUser, PASSWORD, resetData } from "@/test/db";
 import { confirmEmail } from "./auth";
 import { changePassword, setAvatarEmoji, updateAccount, updateProfile } from "./profile";
@@ -110,5 +111,24 @@ describe("perfil", () => {
     expect((await changePassword(undefined, weak))?.error).toBeTruthy();
     await changePassword(undefined, form({ currentPassword: PASSWORD, newPassword: "Outra1234" }));
     expect(await bcrypt.compare("Outra1234", (await ana()).passwordHash)).toBe(true);
+  });
+
+  it("trocar a senha derruba outras sessões, mas mantém este aparelho logado", async () => {
+    const { cookies } = await import("next/headers");
+    const jar = await cookies();
+    const before = jar.get("gifty_session")!.value;
+    await changePassword(undefined, form({ currentPassword: PASSWORD, newPassword: "Outra1234" }));
+    const after = jar.get("gifty_session")!.value;
+    expect(after).not.toBe(before);
+    expect((await getCurrentUser())?.id).toBe("ana");
+    jar.set("gifty_session", before); // cookie antigo, de outro aparelho
+    expect(await getCurrentUser()).toBeNull();
+  });
+
+  it("limita as tentativas de senha atual", async () => {
+    const wrong = form({ currentPassword: "Errada123", newPassword: "Outra1234" });
+    for (let i = 0; i < 5; i++) expect((await changePassword(undefined, wrong))?.error).toBe("Senha atual incorreta.");
+    const blocked = await changePassword(undefined, form({ currentPassword: PASSWORD, newPassword: "Outra1234" }));
+    expect(blocked?.error).toMatch(/Muitas tentativas/);
   });
 });

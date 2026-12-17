@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_NAME, verifyToken } from "@/lib/jwt";
 
 export async function proxy(req: NextRequest) {
-  const userId = await verifyToken(req.cookies.get(COOKIE_NAME)?.value);
+  const userId = (await verifyToken(req.cookies.get(COOKIE_NAME)?.value))?.userId; // a versão da sessão é conferida em getCurrentUser (o proxy não acessa o banco)
   const { pathname } = req.nextUrl;
   const isAuthPage = pathname === "/login" || pathname === "/register";
 

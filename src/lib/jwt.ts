@@ -9,8 +9,8 @@ function key() {
   return new TextEncoder().encode(secret);
 }
 
-export async function signToken(userId: string) {
-  return new SignJWT({})
+export async function signToken(userId: string, version = 0) {
+  return new SignJWT({ sv: version })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -18,11 +18,13 @@ export async function signToken(userId: string) {
     .sign(key());
 }
 
-export async function verifyToken(token: string | undefined): Promise<string | null> {
+/** Confere a assinatura e devolve o usuário e a versão da sessão (`sv`; tokens antigos sem ela valem 0). */
+export async function verifyToken(token: string | undefined): Promise<{ userId: string; version: number } | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
-    return payload.sub ?? null;
+    if (!payload.sub) return null;
+    return { userId: payload.sub, version: typeof payload.sv === "number" ? payload.sv : 0 };
   } catch {
     return null;
   }

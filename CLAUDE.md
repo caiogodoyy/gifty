@@ -16,7 +16,7 @@
 ## Comandos
 - `npm install` — instala dependências
 - `cp .env.example .env` — preencher variáveis
-- `npm run db:push` — aplica o schema Drizzle no banco (não há migrations versionadas; `drizzle/` não existe)
+- `npm run db:push` — aplica o schema Drizzle no banco (não há migrations versionadas; `drizzle/` não existe). **Cuidado:** o `drizzle-kit push` trata coluna `NOT NULL` com `.default(0)` como "sem padrão" e, se a tabela tiver linhas, gera `DELETE FROM <tabela>` e pede confirmação. Ao ver o aviso de perda de dados, **não confirme**: aplique à mão só os comandos seguros (`CREATE TABLE`, `ALTER TABLE ... ADD ... DEFAULT`) e confira depois que os dados continuam lá.
 - `npm run dev` — servidor em http://localhost:3000
 - `npm run build` / `npm run start` — build e serve de produção
 - `npm run lint` — apenas checagem de tipos (`tsc --noEmit`), sem ESLint
@@ -34,9 +34,9 @@
 | `APP_URL` | URL pública usada no link de redefinição (padrão `http://localhost:3000`) |
 
 ## Funcionalidades
-- **Conta:** cadastro em 2 etapas (nome, e-mail e senha; depois data de nascimento, obrigatória, e tamanhos de blusa, calça e calçado, opcionais e sem indicação disso na tela) e login com e-mail e senha; sessão JWT de 30 dias. Senha: 8+ caracteres, letras, números e ao menos uma maiúscula (`lib/validation.ts`, também usada para validação em tempo real nos formulários). Em `/profile` é possível editar nome/e-mail/data de nascimento e alterar a senha. Trocar o e-mail exige a senha atual e **confirmação por link enviado ao endereço novo**: nome e nascimento valem na hora, mas o e-mail só muda quando o link é confirmado.
-- **Esqueci a senha:** `/forgot-password` envia um link (`/reset-password?token=...`) válido por 15 min e de uso único; só o SHA-256 do token fica em `password_resets`. A resposta é a mesma exista o e-mail ou não. A página `/reset-password` valida o token ao abrir (`findValidReset`) e mostra "Link inválido ou expirado" se ele faltar, já tiver sido usado ou estiver vencido; a action valida de novo no envio. Pedir novo link invalida os anteriores; há intervalo mínimo de 60 s por usuário (`RESET_COOLDOWN_SECONDS` em `actions/auth.ts`): dentro dele nada é enviado e a resposta é a mesma (sem aviso do servidor, para não revelar quem tem conta); a tela (`ForgotPasswordForm`) desabilita o botão por 60 s após qualquer envio, com "Reenviar em Ns". O e-mail (`lib/resetPasswordEmail.ts`) usa a logo em PNG (`APP_URL` + `/web-app-manifest-192x192.png`), pois clientes de e-mail não aceitam SVG; a imagem só aparece com `APP_URL` público (o Gmail não alcança `localhost`; sem ela o e-mail mostra o texto alternativo "Gifty"); redefinir apaga todos os tokens do usuário. Sessões JWT já emitidas **não** são invalidadas.
-- **Troca de e-mail:** `updateAccount` valida senha atual e unicidade, grava o pedido em `email_changes` (só o SHA-256 do token; vale 60 min, uso único, o pedido mais recente invalida os anteriores) e envia `lib/confirmEmailEmail.ts` ao endereço novo; intervalo mínimo de 60 s (aqui o erro "Aguarde 1 minuto" aparece, pois o usuário está logado). A página pública `/confirm-email?token=...` mostra um botão e só confirma ao clicar (leitores de e-mail que pré-visitam links não confirmam sozinhos); `confirmEmail` (em `actions/auth.ts`, sem `requireUser`: o token prova a posse do e-mail) confere de novo se o e-mail continua livre. Sessões JWT existentes seguem valendo. Os e-mails compartilham `lib/emailLayout.ts`.
+- **Conta:** cadastro em 2 etapas (nome, e-mail e senha; depois data de nascimento, obrigatória, e tamanhos de blusa, calça e calçado, opcionais e sem indicação disso na tela) e login com e-mail e senha; sessão JWT de 30 dias. Senha: 8+ caracteres, letras, números e ao menos uma maiúscula (`lib/validation.ts`, também usada para validação em tempo real nos formulários). Em `/profile` é possível editar nome/e-mail/data de nascimento e alterar a senha (alterar a senha derruba as outras sessões e mantém a do aparelho atual). Trocar o e-mail exige a senha atual e **confirmação por link enviado ao endereço novo**: nome e nascimento valem na hora, mas o e-mail só muda quando o link é confirmado.
+- **Esqueci a senha:** `/forgot-password` envia um link (`/reset-password?token=...`) válido por 15 min e de uso único; só o SHA-256 do token fica em `password_resets`. A resposta é a mesma exista o e-mail ou não. A página `/reset-password` valida o token ao abrir (`findValidReset`) e mostra "Link inválido ou expirado" se ele faltar, já tiver sido usado ou estiver vencido; a action valida de novo no envio. Pedir novo link invalida os anteriores; há intervalo mínimo de 60 s por usuário (`RESET_COOLDOWN_SECONDS` em `actions/auth.ts`): dentro dele nada é enviado e a resposta é a mesma (sem aviso do servidor, para não revelar quem tem conta); a tela (`ForgotPasswordForm`) desabilita o botão por 60 s após qualquer envio, com "Reenviar em Ns". O e-mail (`lib/resetPasswordEmail.ts`) usa a logo em PNG (`APP_URL` + `/web-app-manifest-192x192.png`), pois clientes de e-mail não aceitam SVG; a imagem só aparece com `APP_URL` público (o Gmail não alcança `localhost`; sem ela o e-mail mostra o texto alternativo "Gifty"); redefinir apaga todos os tokens do usuário. Redefinir a senha sobe `users.session_version` e **invalida as sessões JWT já emitidas** (o token leva `sv`; `getCurrentUser` compara com o banco).
+- **Troca de e-mail:** `updateAccount` valida senha atual e unicidade, grava o pedido em `email_changes` (só o SHA-256 do token; vale 60 min, uso único, o pedido mais recente invalida os anteriores) e envia `lib/confirmEmailEmail.ts` ao endereço novo; intervalo mínimo de 60 s (aqui o erro "Aguarde 1 minuto" aparece, pois o usuário está logado). A página pública `/confirm-email?token=...` mostra um botão e só confirma ao clicar (leitores de e-mail que pré-visitam links não confirmam sozinhos); `confirmEmail` (em `actions/auth.ts`, sem `requireUser`: o token prova a posse do e-mail) confere de novo se o e-mail continua livre. Confirmar a troca sobe `session_version` e derruba as sessões abertas (login de novo com o e-mail novo). Os e-mails compartilham `lib/emailLayout.ts`.
 - **Campos obrigatórios:** use sempre `components/useRequiredFields.tsx` (espalhar no `<form>` e marcar os campos com `required`): no envio, o que estiver vazio ou inválido ganha contorno vermelho e treme, sem enviar. Não desabilite o botão de envio por campo faltando. A action continua validando no servidor. Contas antigas podem não ter nascimento/tamanhos; no perfil a data de nascimento é obrigatória para salvar os dados da conta. Os tamanhos são opcionais no cadastro e no perfil.
 - **UI (mobile-first, coluna `max-w-md`):** segue as telas do projeto "Gifty Listas de Presentes" no Google Stitch. Header fixo com logo + avatar, barra inferior fixa (Grupos / Minha Lista / Perfil) em `components/Nav.tsx`, sempre de ponta a ponta da tela e botões flutuantes (`FloatingBar`/`FloatingButton`) que abrem popups (`components/Modal.tsx`): "+ Desejo" (`AddItemButton`) e, em Grupos, "Entrar em grupo" e "+ Criar grupo" (`GroupActionButtons`; ocultos ao atingir `MAX_GROUPS`; sem grupos, as caixas de criar/entrar aparecem inline). A seleção de texto é bloqueada, exceto no código de convite, no título e na descrição do desejo e nos campos de formulário. O zoom da página é bloqueado (viewport em `app/layout.tsx` + `touch-action` em `globals.css`). Tokens (cores, tipografia Inter, raios, sombras) em `tailwind.config.ts`; classes em `globals.css`.
 - **Orientação:** `site.webmanifest` tem `"orientation": "portrait"` (trava só no app instalado); no navegador a página pode girar.
@@ -55,13 +55,14 @@
 
 ## Modelo de Dados (`src/db/schema.ts`)
 IDs são `crypto.randomUUID()` (text); datas são `integer` modo `timestamp`.
-- `users` — id, name, email (unique), passwordHash (bcrypt), shirtSize, pantsSize, shoeSize, notes, birthDate (texto "AAAA-MM-DD", opcional: data de calendário, sem fuso), avatarEmoji, createdAt
+- `users` — id, name, email (unique), passwordHash (bcrypt), sessionVersion (inteiro, padrão 0; sobe ao trocar senha/e-mail), shirtSize, pantsSize, shoeSize, notes, birthDate (texto "AAAA-MM-DD", opcional: data de calendário, sem fuso), avatarEmoji, createdAt
 - `groups` — id, name, inviteCode (unique), ownerId → users, createdAt
 - `group_members` — PK (groupId, userId), joinedAt; cascade em groups/users
 - `items` — id, userId → users (cascade), name, description, url, imageUrl, createdAt
 - `reservations` — PK itemId (uma reserva por item), reservedBy → users, createdAt
 - `password_resets` — PK tokenHash (SHA-256), userId → users (cascade), expiresAt
 - `email_changes` — PK tokenHash (SHA-256), userId → users (cascade), newEmail, expiresAt (troca de e-mail pendente de confirmação)
+- `login_attempts` — PK key (`login:email:<e-mail>`, `login:ip:<ip>`, `password:user:<id>`), count, resetAt (falhas na janela de 15 min; as vencidas são apagadas a cada nova falha; ver `lib/rateLimit.ts`)
 - `secret_santa` — PK (groupId, giverId), receiverId, createdAt
 
 ## Estrutura
@@ -71,7 +72,8 @@ src/
 │   ├── index.ts           cliente LibSQL + drizzle
 │   └── schema.ts          tabelas e MAX_GROUPS
 ├── lib/
-│   ├── jwt.ts             signToken/verifyToken, COOKIE_NAME (gifty_session), SESSION_SECONDS
+│   ├── rateLimit.ts       isBlocked/recordFailure/clearFailures (limite de tentativas, server-only)
+│   ├── jwt.ts             signToken/verifyToken (leva a versão da sessão `sv`), COOKIE_NAME (gifty_session), SESSION_SECONDS
 │   ├── auth.ts            createSession/destroySession, getCurrentUser (cache), requireUser (server-only)
 │   ├── access.ts          groupIdsOf, sharedGroupIds, sharesGroup (server-only)
 │   ├── resetToken.ts      newResetToken/hashToken (redefinição de senha; testado em resetToken.test.ts)
@@ -99,9 +101,10 @@ src/
 2. **Sigilo do amigo secreto:** telas só consultam a linha com `giverId = usuário logado`. Nunca exponha pares de outros membros (inclusive ao criador).
 3. **Autorização sempre no servidor:** toda Server Action chama `requireUser()`; ações de criador usam `requireOwner(groupId)`; filtros de escrita incluem `userId` do dono (ex.: `updateItem`, `deleteItem`). Reservar exige `sharesGroup` e proíbe reservar item próprio. Páginas de grupo/membro verificam a participação do visitante (e do alvo) no grupo da URL.
 4. **Senhas:** só existem como hash bcrypt; nunca registre senhas ou tokens de reset em texto claro (no banco só o SHA-256 do token).
-5. **Login:** `bcrypt.compare` roda sempre (hash falso se o e-mail não existe) para evitar enumeração por tempo; mensagem de erro genérica. Não há rate limit.
+5. **Login:** `bcrypt.compare` roda sempre (hash falso se o e-mail não existe) para evitar enumeração por tempo; mensagem de erro genérica. Rate limit em `lib/rateLimit.ts` (tabela `login_attempts`): 5 falhas por e-mail e 20 por IP em 15 min bloqueiam com "Muitas tentativas" (vale também para e-mails inexistentes, sem revelar contas); a senha atual em `updateAccount`/`changePassword` tem limite de 5 por usuário. Sucesso zera o contador do e-mail.
 6. **Cookie:** httpOnly, `sameSite: lax`, `secure` em produção.
-7. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
+7. **Hash fora de `getCurrentUser`:** ele não devolve `passwordHash`; use `passwordHashOf(userId)` só onde confere a senha. Selects de outros usuários (ex.: página de membro) listam só as colunas exibidas, nunca `select()` da tabela inteira. Componentes de cliente só recebem campos que o visitante pode ver.
+8. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
 
 ## Convenções de Código
 - Sem emojis em textos da interface; a única exceção são os emojis do avatar (`lib/avatars.ts`).
@@ -120,4 +123,4 @@ src/
 - CodeQL e Sonar são gratuitos enquanto o repositório for público (o Sonar tem limite de linhas em projetos privados).
 
 ## Deploy
-Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` (também a cada tabela nova, como `email_changes`) localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverExternalPackages`.
+Vercel + Turso: cadastrar as variáveis de ambiente na Vercel, rodar `npm run db:push` (também a cada tabela ou coluna nova, como `email_changes`, `login_attempts` e `users.session_version`) localmente apontando para o banco Turso e fazer o deploy. `next.config.mjs` marca `@libsql/client` e `bcryptjs` como `serverExternalPackages`.

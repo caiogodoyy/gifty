@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { passwordResets, users } from "@/db/schema";
+import { loginAttempts, passwordResets, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { hashToken } from "@/lib/resetToken";
 import { createTables, form, loginAs, makeUser, PASSWORD, resetData } from "@/test/db";
@@ -60,8 +60,10 @@ describe("cadastro", () => {
     );
     const user = await getCurrentUser();
     expect(user?.email).toBe("nova@teste.com");
-    expect(user?.passwordHash).not.toContain(PASSWORD);
-    expect(await bcrypt.compare(PASSWORD, user!.passwordHash)).toBe(true);
+    expect(user).not.toHaveProperty("passwordHash"); // getCurrentUser nunca devolve o hash
+    const [row] = await db.select().from(users).where(eq(users.id, user!.id));
+    expect(row.passwordHash).not.toContain(PASSWORD);
+    expect(await bcrypt.compare(PASSWORD, row.passwordHash)).toBe(true);
   });
 });
 
@@ -133,5 +135,51 @@ describe("redefinição de senha", () => {
     const token = await requestToken();
     await db.update(passwordResets).set({ expiresAt: new Date(Date.now() - 60_000) });
     expect(await resetPassword(undefined, form({ token, password: "Outra1234" }))).toHaveProperty("error");
+  });
+});
+
+describe("limite de tentativas de login", () => {
+  const wrong = async (email = "ana@teste.com") => (await login(undefined, form({ email, password: "Errada123" })))!;
+
+  it("bloqueia o e-mail após 5 falhas, mesmo com a senha certa, e também e-mails inexistentes", async () => {
+    for (let i = 0; i < 5; i++) expect((await wrong()).error).toMatch(/incorretos/);
+    expect((await wrong()).error).toMatch(/Muitas tentativas/);
+    expect((await login(undefined, form({ email: "ana@teste.com", password: PASSWORD })))?.error).toMatch(/Muitas tentativas/);
+    for (let i = 0; i < 5; i++) await wrong("ninguem@teste.com");
+    expect((await wrong("ninguem@teste.com")).error).toMatch(/Muitas tentativas/); // mesma resposta de quem tem conta
+  });
+
+  it("zera a contagem do e-mail ao entrar e libera depois da janela", async () => {
+    for (let i = 0; i < 4; i++) await wrong();
+    await expect(login(undefined, form({ email: "ana@teste.com", password: PASSWORD }))).rejects.toThrow("REDIRECT:/groups");
+    expect(await db.select().from(loginAttempts).where(eq(loginAttempts.key, "login:email:ana@teste.com"))).toHaveLength(0);
+
+    for (let i = 0; i < 5; i++) await wrong();
+    await db.update(loginAttempts).set({ resetAt: new Date(Date.now() - 1000) }); // janela vencida
+    expect((await wrong()).error).toMatch(/incorretos/);
+  });
+});
+
+describe("limpeza do limite de tentativas", () => {
+  it("apaga as chaves vencidas a cada nova falha, sem tocar nas vigentes", async () => {
+    await db.insert(loginAttempts).values([
+      { key: "login:email:velho@teste.com", count: 3, resetAt: new Date(Date.now() - 1000) },
+      { key: "login:email:vigente@teste.com", count: 2, resetAt: new Date(Date.now() + 60_000) },
+    ]);
+    await login(undefined, form({ email: "ana@teste.com", password: "Errada123" }));
+    const keys = (await db.select().from(loginAttempts)).map((r) => r.key).sort();
+    expect(keys).toEqual(["login:email:ana@teste.com", "login:email:vigente@teste.com", "login:ip:203.0.113.1"]);
+  });
+});
+
+describe("sessões e troca de senha", () => {
+  it("a redefinição de senha derruba as sessões já abertas", async () => {
+    await loginAs("ana");
+    expect((await getCurrentUser())?.id).toBe("ana");
+    const token = await requestToken();
+    await expect(resetPassword(undefined, form({ token, password: "Outra1234" }))).rejects.toThrow("REDIRECT:/login?reset=1");
+    expect(await getCurrentUser()).toBeNull();
+    await loginAs("ana"); // nova sessão, com a versão atual
+    expect((await getCurrentUser())?.id).toBe("ana");
   });
 });
