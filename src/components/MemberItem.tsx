@@ -6,12 +6,14 @@ import { StoreLink } from "./StoreLink";
 type Props = {
   item: { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
   reservedByName: string | null;
+  /** reservado por alguém que não está no grupo atual: sem nome */
+  reservedOtherGroup?: boolean;
   reservedByMe: boolean;
 };
 
 /** Item na lista de OUTRO membro; aqui a reserva (amarela) é visível. */
-export function MemberItem({ item, reservedByName, reservedByMe }: Props) {
-  const reserved = reservedByName !== null;
+export function MemberItem({ item, reservedByName, reservedOtherGroup = false, reservedByMe }: Props) {
+  const reserved = reservedByName !== null || reservedOtherGroup;
   return (
     <li className={`card flex flex-col gap-3 ${reserved ? "border border-outline !bg-highlight" : ""}`}>
       <div className="flex items-start gap-3">
@@ -19,7 +21,7 @@ export function MemberItem({ item, reservedByName, reservedByMe }: Props) {
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           {reserved && (
             <span className={reservedByMe ? "badge" : "chip !text-ink-soft"}>
-              {reservedByMe ? "Reservado por você" : `Reservado · ${reservedByName}`}
+              {reservedByMe ? "Reservado por você" : reservedOtherGroup ? "Reservado" : `Reservado · ${reservedByName}`}
             </span>
           )}
           <h3 className="select-text break-words text-title-md">{item.name}</h3>

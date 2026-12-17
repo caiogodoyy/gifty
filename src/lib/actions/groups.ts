@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { groupMembers, groups, MAX_GROUPS, secretSanta, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { drawSecretSanta } from "@/lib/secretSanta";
-import { groupIdsOf } from "@/lib/access";
+import { groupIdsOf, pruneOrphanReservations } from "@/lib/access";
 import { makeCode } from "@/lib/inviteCode";
 import type { FormState } from "./auth";
 
@@ -77,8 +77,9 @@ export async function removeMember(groupId: string, userId: string) {
   await db.batch([
     db.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId))),
     db.delete(secretSanta).where(eq(secretSanta.groupId, groupId)), // sorteio deixa de valer
+    pruneOrphanReservations(), // reservas sem grupo em comum deixam de valer
   ]);
-  revalidatePath(`/groups/${groupId}`);
+  revalidatePath(`/groups`, "layout");
 }
 
 export async function deleteGroup(groupId: string) {
@@ -87,6 +88,7 @@ export async function deleteGroup(groupId: string) {
     db.delete(secretSanta).where(eq(secretSanta.groupId, groupId)),
     db.delete(groupMembers).where(eq(groupMembers.groupId, groupId)),
     db.delete(groups).where(eq(groups.id, groupId)),
+    pruneOrphanReservations(),
   ]);
   revalidatePath("/groups");
   redirect("/groups");
@@ -102,8 +104,9 @@ export async function leaveGroup(groupId: string) {
   await db.batch([
     db.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, user.id))),
     db.delete(secretSanta).where(eq(secretSanta.groupId, groupId)), // sorteio deixa de valer
+    pruneOrphanReservations(),
   ]);
-  revalidatePath("/groups");
+  revalidatePath("/groups", "layout");
   redirect("/groups");
 }
 

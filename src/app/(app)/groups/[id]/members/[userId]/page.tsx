@@ -68,7 +68,9 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
               <MemberItem
                 key={i.id}
                 item={i}
-                reservedByName={i.reservedBy ? i.reserverName ?? "alguém" : null}
+                // nome só de quem está neste grupo; reserva feita por outro grupo nunca expõe o nome
+                reservedByName={i.reservedBy && ids.has(i.reservedBy) ? i.reserverName ?? "alguém" : null}
+                reservedOtherGroup={!!i.reservedBy && !ids.has(i.reservedBy)}
                 reservedByMe={i.reservedBy === viewer.id}
               />
             ))}

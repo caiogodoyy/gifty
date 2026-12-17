@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
-import { groupMembers, groups, MAX_GROUPS, secretSanta } from "@/db/schema";
+import { groupMembers, groups, items, MAX_GROUPS, reservations, secretSanta } from "@/db/schema";
 import { createTables, form, loginAs, makeGroup, makeUser, resetData } from "@/test/db";
 import {
   createGroup,
@@ -133,5 +133,52 @@ describe("sair do grupo", () => {
     await loginAs("dono");
     await expect(leaveGroup("familia")).rejects.toThrow("não pode sair");
     await expect(leaveGroup("inexistente")).rejects.toThrow("REDIRECT:/groups");
+  });
+});
+
+describe("reservas e grupos em comum", () => {
+  const reservas = async () => (await db.select().from(reservations)).map((r) => `${r.itemId}:${r.reservedBy}`).sort();
+
+  beforeEach(async () => {
+    // ana tem 2 itens; bia reservou os dois. Ana e bia também dividem o grupo "amigos".
+    await db.insert(items).values([
+      { id: "i1", userId: "ana", name: "Livro" },
+      { id: "i2", userId: "ana", name: "Boné" },
+    ]);
+    await db.insert(reservations).values([
+      { itemId: "i1", reservedBy: "bia" },
+      { itemId: "i2", reservedBy: "bia" },
+    ]);
+  });
+
+  it("mantém a reserva se ainda sobra um grupo em comum", async () => {
+    await makeGroup("amigos", "nova", ["ana", "bia"]);
+    await loginAs("bia");
+    await expect(leaveGroup("familia")).rejects.toThrow("REDIRECT:/groups");
+    expect(await reservas()).toEqual(["i1:bia", "i2:bia"]);
+  });
+
+  it("apaga as reservas de quem sai do único grupo em comum", async () => {
+    await loginAs("bia");
+    await expect(leaveGroup("familia")).rejects.toThrow("REDIRECT:/groups");
+    expect(await reservas()).toEqual([]);
+  });
+
+  it("apaga as reservas de quem é removido do único grupo em comum, sem tocar nas de outros", async () => {
+    await loginAs("dono");
+    await removeMember("familia", "bia");
+    expect(await reservas()).toEqual([]);
+  });
+
+  it("apaga as reservas sobre os itens de quem sai do grupo", async () => {
+    await loginAs("ana");
+    await expect(leaveGroup("familia")).rejects.toThrow("REDIRECT:/groups");
+    expect(await reservas()).toEqual([]);
+  });
+
+  it("apaga as reservas ao deletar o único grupo em comum", async () => {
+    await loginAs("dono");
+    await expect(deleteGroup("familia")).rejects.toThrow("REDIRECT:/groups");
+    expect(await reservas()).toEqual([]);
   });
 });
