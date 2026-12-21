@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 describe("itens da lista", () => {
   it("exige login", async () => {
-    await expect(addItem(form({ name: "Livro" }))).rejects.toThrow("REDIRECT:/login");
+    await expect(addItem(form({ name: "Livro" }))).rejects.toThrow("REDIRECT:/session-expired");
   });
 
   it("completa o protocolo dos links e limita o tamanho dos campos", async () => {

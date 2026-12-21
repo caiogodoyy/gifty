@@ -78,7 +78,7 @@ src/
 ├── lib/
 │   ├── rateLimit.ts       isBlocked/recordFailure/clearFailures (limite de tentativas, server-only)
 │   ├── jwt.ts             signToken/verifyToken (leva a versão da sessão `sv`), COOKIE_NAME (gifty_session), SESSION_SECONDS
-│   ├── auth.ts            createSession/destroySession, getCurrentUser (cache), requireUser (server-only)
+│   ├── auth.ts            createSession/destroySession, getCurrentUser (cache), requireUser (server-only; sem sessão vai para /session-expired)
 │   ├── access.ts          groupIdsOf, sharedGroupIds, sharesGroup (server-only)
 │   ├── resetToken.ts      newResetToken/hashToken (redefinição de senha; testado em resetToken.test.ts)
 │   ├── passwordReset.ts   findValidReset: token de redefinição ainda válido (server-only; testado em passwordReset.test.ts)
@@ -97,6 +97,7 @@ src/
 ├── components/            formulários, Logo, AuthShell, Nav, Modal, MemberItem, SecretSantaForm, ConfirmButton etc.
 └── app/
     ├── page.tsx, login/, register/, forgot-password/, reset-password/, confirm-email/ (públicas)
+    ├── session-expired/route.ts  apaga o cookie de uma sessão inválida e manda para /login (testado em route.test.ts)
     └── (app)/             layout autenticado: groups, groups/[id], groups/[id]/members/[userId], wishlist, profile, help
 ```
 
@@ -108,7 +109,8 @@ src/
 5. **Login:** `bcrypt.compare` roda sempre (hash falso se o e-mail não existe) para evitar enumeração por tempo; mensagem de erro genérica. Rate limit em `lib/rateLimit.ts` (tabela `login_attempts`): 5 falhas por e-mail e 20 por IP em 15 min bloqueiam com "Muitas tentativas" (vale também para e-mails inexistentes, sem revelar contas); a senha atual em `updateAccount`/`changePassword` tem limite de 5 por usuário. Sucesso zera o contador do e-mail.
 6. **Cookie:** httpOnly, `sameSite: lax`, `secure` em produção.
 7. **Hash fora de `getCurrentUser`:** ele não devolve `passwordHash`; use `passwordHashOf(userId)` só onde confere a senha. Selects de outros usuários (ex.: página de membro) listam só as colunas exibidas, nunca `select()` da tabela inteira. Componentes de cliente só recebem campos que o visitante pode ver.
-8. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
+8. **Sessão inválida com JWT assinado:** o proxy só confere a assinatura e manda quem tem token de `/login` para `/groups`; `getCurrentUser` também confere usuário e `session_version`. Por isso `requireUser` nunca redireciona direto para `/login`: vai para `/session-expired` (route handler fora do matcher do proxy), que apaga o cookie se a sessão não vale e manda para `/login` (sessão válida volta para `/groups` sem ser derrubada). Sem isso, trocar/redefinir a senha, confirmar troca de e-mail ou apagar o usuário prende os outros aparelhos num laço `/login` ↔ `/groups`.
+9. `lib/auth.ts` e `lib/access.ts` usam `server-only`; `jwt.ts` não, pois é usado no `proxy.ts`.
 
 ## Convenções de Código
 - Sem emojis em textos da interface; a única exceção são os emojis do avatar (`lib/avatars.ts`).

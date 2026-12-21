@@ -16,7 +16,7 @@ const send = (subject: string, message: string) => sendSupportMessage({}, form({
 
 describe("mensagem ao suporte", () => {
   it("exige login", async () => {
-    await expect(send("Oi", "Olá")).rejects.toThrow("REDIRECT:/login");
+    await expect(send("Oi", "Olá")).rejects.toThrow("REDIRECT:/session-expired");
   });
 
   it("exige assunto e mensagem", async () => {
