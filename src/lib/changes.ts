@@ -6,7 +6,15 @@ export function hasChanges(base: Record<string, string | null | undefined>, curr
   return Object.keys(current).some((k) => clean(current[k]) !== clean(base[k]));
 }
 
-/** Só http(s) vira prévia de imagem, a mesma regra que o servidor aplica ao salvar. */
-export function isHttpUrl(v: string) {
-  return /^https?:\/\//i.test(v);
+/** URL segura para <img src>: só http(s), normalizada pelo parser; "" se inválida. A entrada crua não muda. */
+export function sanitizeImageUrl(candidate: string): string {
+  const trimmed = candidate.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.toString();
+  } catch {
+    // URL inválida: sem prévia
+  }
+  return "";
 }
