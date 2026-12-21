@@ -8,9 +8,11 @@ import { CloseIcon } from "./Icons";
 const stack: string[] = [];
 
 /**
- * Popup centralizado: escurece e bloqueia o fundo, trava o scroll da página
+ * Popup: escurece e bloqueia o fundo, trava o scroll da página
  * e fecha pelo X ou pela tecla Esc (clicar fora da caixa não fecha).
  * Com `icon`, o título vai abaixo do ícone (confirmações e comemoração).
+ * `variant="sheet"`: folha que sobe de baixo, com alça e rolagem própria (formulários e listas);
+ * o padrão é a caixa centralizada. Nos dois casos só fecha pelo X ou pelo Esc.
  * Só pode ser montado no cliente (usa portal no <body>).
  */
 export function Modal({
@@ -23,6 +25,7 @@ export function Modal({
   role = "dialog",
   className = "",
   dismissible = true,
+  variant = "center",
 }: {
   title: string;
   onClose: () => void;
@@ -35,6 +38,7 @@ export function Modal({
   className?: string;
   /** false: sem X nem Esc; o fechamento fica por conta dos botões do conteúdo. */
   dismissible?: boolean;
+  variant?: "center" | "sheet";
 }) {
   const titleId = useId();
   const close = useRef(onClose);
@@ -67,14 +71,24 @@ export function Modal({
   );
   const heading = <h2 id={titleId} className="text-headline-md">{title}</h2>;
 
+  const sheet = variant === "sheet";
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-ink/45 p-4">
+    <div
+      className={`fixed inset-0 z-50 flex justify-center overscroll-contain bg-ink/45 animate-fade-in ${
+        sheet ? "items-end" : "items-center p-4"
+      }`}
+    >
       <div
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[400px] flex-col gap-4 overflow-y-auto rounded-lg bg-surface-card p-5 shadow-modal ${centered ? "items-center text-center" : ""} ${className}`}
+        className={`relative flex w-full flex-col gap-4 overflow-y-auto ${
+          sheet
+            ? "max-h-[88dvh] max-w-md animate-sheet-up rounded-t-2xl bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-2.5 shadow-modal"
+            : "max-h-[calc(100dvh-2rem)] max-w-[400px] rounded-lg bg-surface-card p-5 shadow-modal"
+        } ${centered ? "items-center text-center" : ""} ${className}`}
       >
+        {sheet && <span aria-hidden className="-mb-2 h-[5px] w-10 shrink-0 self-center rounded-full bg-outline-strong" />}
         {!icon ? (
           <div className="flex w-full items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-3">
