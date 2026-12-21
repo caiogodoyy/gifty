@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-/** Espaços e quebras de linha nas pontas não são mudança: todo valor é comparado com trim. */
-export const clean = (v: string | null | undefined) => (v ?? "").trim();
+import { clean, hasChanges } from "@/lib/changes";
 
 /**
  * Diz se algum campo difere do último valor salvo. A base começa em `initial`; quando `saved` é true
@@ -20,5 +18,5 @@ export function useHasChanges(
   useEffect(() => {
     if (saved) setBase(Object.fromEntries(Object.entries(current).map(([k, v]) => [k, clean(v)])));
   }, [saveKey]); // só a resposta da action muda a base; a cada tecla não
-  return Object.keys(current).some((k) => clean(current[k]) !== (base[k] ?? ""));
+  return hasChanges(base, current);
 }
