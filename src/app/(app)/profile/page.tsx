@@ -1,38 +1,122 @@
 import Link from "next/link";
+import { count, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { items } from "@/db/schema";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { Avatar } from "@/components/Avatar";
-import { EditProfileButton, MeasuresRow } from "@/components/ProfileSections";
-import { ChevronRight, GiftIcon, HelpIcon } from "@/components/Icons";
+import { AccountRows, AvatarButton, EditSizesButton } from "@/components/ProfileSections";
+import { SizeTags } from "@/components/SizeTags";
+import { WishImage } from "@/components/WishCard";
+import { CakeIcon } from "@/components/Icons";
 import { requireUser } from "@/lib/auth";
+import { groupIdsOf } from "@/lib/access";
+import { daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
+import { reservationsOf } from "@/lib/myReservations";
 import { logout } from "@/lib/actions/auth";
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0];
 
 export default async function ProfilePage() {
   const user = await requireUser();
+  const [[wishes], groupIds, reserved] = await Promise.all([
+    db.select({ n: count() }).from(items).where(eq(items.userId, user.id)),
+    groupIdsOf(user.id),
+    reservationsOf(user.id), // só o que o próprio visitante reservou
+  ]);
+  const days = user.birthDate ? daysUntilBirthday(user.birthDate) : null;
+  const hasSizes = !!(user.shirtSize || user.pantsSize || user.shoeSize);
+
+  const stats: [number, string, string, string][] = [
+    [wishes?.n ?? 0, "desejo", "desejos", "/wishlist"],
+    [groupIds.length, "grupo", "grupos", "/groups"],
+    [reserved.length, "reserva", "reservas", "/profile/reservations"],
+  ];
+
   return (
     <>
       <h1 className="page-title">Meu Perfil</h1>
-      <section className="card flex flex-col items-center gap-3 !p-5 text-center">
-        <Avatar name={user.name} emoji={user.avatarEmoji} size={80} />
-        <div className="w-full space-y-1">
-          <h2 className="section-title break-words">{user.name}</h2>
-          <p className="break-all text-body-sm text-ink-soft">{user.email}</p>
-        </div>
-        <EditProfileButton name={user.name} email={user.email} birthDate={user.birthDate} notes={user.notes} emoji={user.avatarEmoji} />
+
+      <section className="card flex flex-col items-center gap-1 !p-5 text-center">
+        <AvatarButton name={user.name} emoji={user.avatarEmoji} />
+        <h2 className="mt-2 break-words text-headline-md">{user.name}</h2>
+        <p className="break-all text-body-sm text-ink-soft">{user.email}</p>
+        {user.notes && <p className="mt-1 max-w-[300px] whitespace-pre-line break-words text-body-sm">“{user.notes}”</p>}
+        {days !== null && days <= REMINDER_DAYS && (
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-label-sm text-white">
+            <CakeIcon className="h-3.5 w-3.5" />
+            {days === 0 ? "Seu aniversário é hoje!" : days === 1 ? "Seu aniversário é amanhã" : `Seu aniversário é em ${days} dias`}
+          </span>
+        )}
       </section>
 
-      <nav aria-label="Opções da conta" className="card divide-y divide-outline overflow-hidden !p-0">
-        <MeasuresRow profile={{ shirtSize: user.shirtSize, pantsSize: user.pantsSize, shoeSize: user.shoeSize }} />
-        <Link href="/profile/reservations" className="flex min-h-14 items-center gap-3 px-4 py-3 focus-visible:ring-inset">
-          <GiftIcon className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
-          <span className="flex-1 text-title-md">Minhas Reservas</span>
-          <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
-        </Link>
-        <Link href="/help" className="flex min-h-14 items-center gap-3 px-4 py-3 focus-visible:ring-inset">
-          <HelpIcon className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
-          <span className="flex-1 text-title-md">Ajuda & Suporte</span>
-          <ChevronRight className="h-[22px] w-[22px] shrink-0 text-ink-soft" />
-        </Link>
-      </nav>
+      <ul className="grid grid-cols-3 gap-2">
+        {stats.map(([n, one, many, href]) => (
+          <li key={href}>
+            <Link href={href} className="flex flex-col items-center rounded-lg bg-surface-card py-3 shadow-card transition active:scale-[.97]">
+              <b className="text-headline-md">{n}</b>
+              <span className="text-label-sm text-ink-soft">{n === 1 ? one : many}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="sizes-title" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 id="sizes-title" className="section-title">Meus Tamanhos</h2>
+          <EditSizesButton profile={{ shirtSize: user.shirtSize, pantsSize: user.pantsSize, shoeSize: user.shoeSize }} />
+        </div>
+        {hasSizes ? (
+          <SizeTags shirt={user.shirtSize} pants={user.pantsSize} shoe={user.shoeSize} />
+        ) : (
+          <p className="text-body-sm text-ink-soft">Adicione seus tamanhos para quem for te dar roupa ou calçado.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="reservations-title" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 id="reservations-title" className="section-title">Minhas Reservas</h2>
+          {reserved.length > 0 && (
+            <Link href="/profile/reservations" className="btn-link !text-primary-on">
+              Ver todas
+            </Link>
+          )}
+        </div>
+        {reserved.length === 0 ? (
+          <p className="text-body-sm text-ink-soft">O que você reservar nas listas dos grupos aparece aqui.</p>
+        ) : (
+          // fileira deslizante; sem faixa nem laço (o laço fica só nas telas internas dos grupos)
+          <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {reserved.map((r) => {
+              const card = (
+                <>
+                  <span className="relative mx-1.5 mt-1.5 flex h-[86px] items-center justify-center overflow-hidden rounded-[10px] border border-[#ebe5dc] bg-surface-high">
+                    <WishImage src={r.imageUrl} size={26} />
+                  </span>
+                  <span className="flex flex-col px-2.5 pb-2.5 pt-2">
+                    <b className="truncate text-label-md">{r.name}</b>
+                    <span className="truncate text-label-sm text-ink-soft">Para {firstName(r.ownerName)}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={r.id} className="w-[132px] shrink-0 snap-start">
+                  {r.groupId ? (
+                    <Link href={`/groups/${r.groupId}/members/${r.ownerId}#item-${r.id}`} className="flex flex-col rounded-[14px] bg-surface-card shadow-card">
+                      {card}
+                    </Link>
+                  ) : (
+                    <div className="flex flex-col rounded-[14px] bg-surface-card shadow-card">{card}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="account-title" className="flex flex-col gap-2">
+        <h2 id="account-title" className="section-title">Conta</h2>
+        <AccountRows name={user.name} email={user.email} birthDate={user.birthDate} notes={user.notes} />
+      </section>
 
       <form action={logout} className="flex justify-center">
         <ConfirmButton title="Sair da conta?" message="Você vai precisar entrar de novo para ver suas listas." confirmLabel="Sair">
