@@ -87,4 +87,5 @@ export async function cancelReservation(itemId: string) {
   // Só quem reservou cancela (nem o criador do grupo): o filtro por reservedBy garante isso.
   await db.delete(reservations).where(and(eq(reservations.itemId, itemId), eq(reservations.reservedBy, user.id)));
   revalidatePath(`/groups`, "layout");
+  revalidatePath("/profile/reservations");
 }
