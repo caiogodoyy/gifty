@@ -57,6 +57,7 @@ export async function passwordHashOf(userId: string) {
 
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  // não vai direto a /login: com o cookie ainda assinado o proxy devolveria para /groups (laço)
+  if (!user) redirect("/session-expired");
   return user;
 }
