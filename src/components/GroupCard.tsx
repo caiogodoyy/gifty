@@ -67,11 +67,11 @@ export function GroupCard({ href, stats, action, ...top }: Props) {
     <li className="relative">
       <Link href={href} className="block overflow-hidden rounded-xl bg-surface-card shadow-group transition active:scale-[.98]">
         <GroupCardTop {...top} />
-        <div className="grid grid-cols-3 px-1.5 py-3">
+        <div className="grid grid-cols-3 px-1.5 py-1.5">
           {items.map(([n, label], k) => (
             <span key={label} className={`flex flex-col items-center ${k ? "border-l border-outline" : ""}`}>
-              <b className="text-[18px] leading-6">{n}</b>
-              <span className="text-label-sm text-ink-soft">{label}</span>
+              <b className="text-[15px] leading-5">{n}</b>
+              <span className="text-[11px] font-semibold leading-[14px] text-ink-soft">{label}</span>
             </span>
           ))}
         </div>

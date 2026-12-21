@@ -36,9 +36,7 @@ export function InviteCodeButton({ code, groupName, regenerate }: Props) {
 
       {open && (
         <Modal variant="sheet" title="Convidar para o grupo" onClose={close}>
-          <p className="break-words text-body-md text-ink-soft">
-            Envie este código para quem você quer no grupo {groupName}. A pessoa toca em Entrar em grupo e digita o código.
-          </p>
+          <p className="break-words text-body-md text-ink-soft">Compartilhe este código para convidar pessoas para o grupo {groupName}.</p>
           <p className="select-all rounded-lg border border-outline bg-surface-card py-5 text-center text-[32px] font-bold tabular-nums tracking-[0.15em]">
             {code}
           </p>
@@ -48,9 +46,6 @@ export function InviteCodeButton({ code, groupName, regenerate }: Props) {
               <ShareIcon className="h-[18px] w-[18px]" /> Compartilhar
             </button>
           </div>
-          <p className="rounded-md bg-highlight p-3 text-body-sm text-ink">
-            Quando alguém entra, um sorteio de amigo secreto já feito é apagado e precisa ser refeito.
-          </p>
           <form action={regenerate} className="flex justify-center">
             <ConfirmButton
               title="Gerar outro código?"

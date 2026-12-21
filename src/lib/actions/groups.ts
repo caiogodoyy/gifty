@@ -1,7 +1,6 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -10,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { drawSecretSanta, MIN_DRAW } from "@/lib/secretSanta";
 import { groupIdsOf, pruneOrphanReservations } from "@/lib/access";
 import { makeCode } from "@/lib/inviteCode";
-import { APPEARANCE_COOKIE, APPEARANCE_MAX_AGE, isValidAppearance, parseAppearance } from "@/lib/appearance";
+import { isValidAppearance } from "@/lib/appearance";
 import type { FormState } from "./auth";
 
 const LIMIT_ERROR = `Você já participa de ${MAX_GROUPS} grupos. Saia de um para entrar em outro.`;
@@ -139,28 +138,10 @@ export async function endSecretSantaAction(groupId: string, _: FormState): Promi
   return { ok: "Sorteio encerrado." };
 }
 
-/**
- * Aparência do card do grupo só para quem escolheu, guardada num cookie do aparelho.
- * `value` null volta à cor padrão. O cookie não é segredo (sem httpOnly), mas é validado ao ler e ao gravar.
- */
+/** Aparência do card do grupo: só o criador escolhe, e todos os membros veem. `value` null volta ao padrão. */
 export async function setGroupAppearance(groupId: string, value: string | null) {
-  const user = await requireUser();
-  const mine = new Set(await groupIdsOf(user.id));
-  if (!mine.has(groupId)) throw new Error("Você não participa deste grupo.");
+  await requireOwner(groupId);
   if (value !== null && !isValidAppearance(value)) throw new Error("Aparência inválida.");
-
-  const jar = await cookies();
-  const map = parseAppearance(jar.get(APPEARANCE_COOKIE)?.value);
-  // grupos de que a pessoa já saiu não precisam continuar no cookie
-  for (const id of Object.keys(map)) if (!mine.has(id)) delete map[id];
-  if (value === null) delete map[groupId];
-  else map[groupId] = value;
-
-  jar.set(APPEARANCE_COOKIE, JSON.stringify(map), {
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: APPEARANCE_MAX_AGE,
-  });
+  await db.update(groups).set({ appearance: value }).where(eq(groups.id, groupId));
   revalidatePath("/groups");
 }

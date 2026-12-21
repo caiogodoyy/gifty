@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_COLORS, CARD_COVERS, cardBackground, DEFAULT_COLOR, isValidAppearance, parseAppearance } from "./appearance";
+import { CARD_COLORS, CARD_COVERS, cardBackground, DEFAULT_COLOR, isValidAppearance } from "./appearance";
 
 describe("isValidAppearance", () => {
   it("aceita só cores e imagens da lista", () => {
@@ -14,25 +14,6 @@ describe("isValidAppearance", () => {
   it("as listas não repetem ids", () => {
     expect(new Set(CARD_COLORS.map((c) => c.id)).size).toBe(CARD_COLORS.length);
     expect(new Set(CARD_COVERS.map((c) => c.id)).size).toBe(CARD_COVERS.length);
-  });
-});
-
-describe("parseAppearance", () => {
-  it("devolve vazio sem cookie, com JSON inválido ou formato errado", () => {
-    expect(parseAppearance(undefined)).toEqual({});
-    expect(parseAppearance("{nada")).toEqual({});
-    expect(parseAppearance("[1,2]")).toEqual({});
-    expect(parseAppearance("null")).toEqual({});
-  });
-
-  it("descarta valores e ids de grupo desconhecidos", () => {
-    const raw = JSON.stringify({ g1: "cor:verde", g2: "cor:inventada", "g 3": "capa:natal", g4: "capa:natal", g5: 7 });
-    expect(parseAppearance(raw)).toEqual({ g1: "cor:verde", g4: "capa:natal" });
-  });
-
-  it("limita o número de grupos guardados", () => {
-    const raw = JSON.stringify(Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`g${i}`, "cor:azul"])));
-    expect(Object.keys(parseAppearance(raw))).toHaveLength(20);
   });
 });
 

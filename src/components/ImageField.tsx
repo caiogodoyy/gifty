@@ -22,11 +22,11 @@ export function ImageField({ initial, onChange }: { initial?: string | null; onC
           )}
         </div>
         <label className="field min-w-0 flex-1">
-          <span className="field-label">Endereço da imagem</span>
+          <span className="field-label">Endereço da Imagem</span>
           <input
             className="input"
             name="image"
-            placeholder="https://..."
+            placeholder="https://loja.com.br/foto.jpg"
             value={value}
             onChange={(e) => {
               const v = e.target.value.trim();

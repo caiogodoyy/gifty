@@ -9,8 +9,8 @@ import { ImageField } from "./ImageField";
 import { Modal } from "./Modal";
 import { ReceivedModal } from "./ReceivedModal";
 import { FloatingBar, FloatingButton } from "./Nav";
-import { CheckIcon, ExternalIcon, PencilIcon, PlusIcon } from "./Icons";
-import { WishCard } from "./WishCard";
+import { CheckIcon, PencilIcon, PlusIcon } from "./Icons";
+import { WishRow } from "./WishCard";
 import { useRequiredFields } from "./useRequiredFields";
 import { useHasChanges } from "./useHasChanges";
 
@@ -18,7 +18,7 @@ type Item = { id: string; name: string; description: string | null; url: string 
 
 const noData = (v: string | null | undefined) => (v?.startsWith("data:") ? "" : v ?? "");
 
-/** Formulário de desejo (novo ou edição). Só o nome é obrigatório, e isso fica bem à vista. */
+/** Formulário de desejo (novo ou edição). Só o nome é obrigatório (marcado com *). */
 function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: FormData) => Promise<void>; submitLabel: string }) {
   const validation = useRequiredFields();
   const [name, setName] = useState(item?.name ?? "");
@@ -32,19 +32,16 @@ function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: For
   );
 
   return (
-    <form action={action} {...validation} className="flex flex-col gap-3">
-      <p className="rounded-md border border-primary/25 bg-primary-container px-3 py-2.5 text-body-sm text-primary-on">
-        <strong>Só o nome do produto é obrigatório.</strong> O resto é opcional.
-      </p>
+    <form action={action} {...validation} className="flex flex-col gap-3 [&_.input::placeholder]:text-ink-soft/50">
       <ImageField initial={item?.imageUrl} onChange={setImage} />
       <label className="field">
         <span className="field-label">
-          Nome do produto <span className="text-primary">*</span>
+          Nome do Produto <span className="text-[18px] font-bold leading-none text-error">*</span>
         </span>
         <input
           className="input"
           name="name"
-          placeholder="Ex.: Caneca de Cerâmica"
+          placeholder="Caneca de cerâmica"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -53,11 +50,11 @@ function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: For
       </label>
       <label className="field">
         <span className="field-label">Descrição</span>
-        <textarea className="input resize-none" rows={3} name="description" placeholder="Marca, cor, modelo, tamanho" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
+        <textarea className="input resize-none" rows={3} name="description" placeholder="Cor verde, tamanho M, 500 ml" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
       </label>
       <label className="field">
-        <span className="field-label">Link da loja</span>
-        <input className="input" name="url" inputMode="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
+        <span className="field-label">Link da Loja</span>
+        <input className="input" name="url" inputMode="url" placeholder="https://loja.com.br/produto" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
       </label>
       <SubmitButton className="btn mt-1 w-full" blocked={!!item && !changed}>{submitLabel}</SubmitButton>
     </form>
@@ -96,62 +93,46 @@ export function AddItemButton({ empty = false }: { empty?: boolean }) {
   );
 }
 
-/** Card da própria lista: nunca mostra nem consulta reservas. Tocar abre a edição. */
+/** Card da própria lista: nunca mostra nem consulta reservas. A edição abre só pelo lápis. */
 export function EditableItem({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
   const close = useCallback(() => setEditing(false), []);
   const [received, setReceived] = useState(false);
   const closeReceived = useCallback(() => setReceived(false), []);
-  const domain = storeDomain(item.url);
 
   return (
     <>
-      <WishCard
+      <WishRow
         name={item.name}
         description={item.description}
         imageUrl={item.imageUrl}
-        onOpen={() => setEditing(true)}
-        openLabel={`Editar ${item.name}`}
-        corner={
-          <button
-            type="button"
-            onClick={() => setReceived(true)}
-            aria-label={`Recebi ${item.name}`}
-            title="Recebi o presente"
-            className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full"
-          >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-secondary bg-surface-card/95 text-secondary transition hover:bg-secondary hover:text-white">
-              <CheckIcon className="h-[18px] w-[18px]" />
-            </span>
-          </button>
-        }
-      >
-        <div className="flex items-center justify-between gap-1">
-          {domain ? (
-            <a
-              href={item.url!}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-11 min-w-0 items-center gap-1 text-label-sm text-primary-on"
+        storeUrl={storeDomain(item.url) ? item.url : null}
+        action={
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setReceived(true)}
+              aria-label={`Recebi ${item.name}`}
+              title="Recebi o presente"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full"
             >
-              <ExternalIcon className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{domain}</span>
-            </a>
-          ) : (
-            <span />
-          )}
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            aria-label={`Editar ${item.name}`}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-          >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-high text-ink">
-              <PencilIcon className="h-4 w-4" />
-            </span>
-          </button>
-        </div>
-      </WishCard>
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-secondary bg-surface-card text-secondary transition hover:bg-secondary hover:text-white">
+                <CheckIcon className="h-[18px] w-[18px]" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              aria-label={`Editar ${item.name}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-high text-ink">
+                <PencilIcon className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
+        }
+      />
       {received && <ReceivedModal itemId={item.id} itemName={item.name} onClose={closeReceived} />}
       {/* O formulário só é montado ao abrir, sempre a partir dos dados atuais do item. */}
       {editing && (

@@ -1,9 +1,8 @@
-import { cookies } from "next/headers";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { groupMembers, groups, MAX_GROUPS, secretSanta, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { APPEARANCE_COOKIE, cardBackground, parseAppearance } from "@/lib/appearance";
+import { cardBackground } from "@/lib/appearance";
 import { daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
 import { groupCardStats } from "@/lib/groupStats";
 import { GroupActionButtons } from "@/components/GroupForms";
@@ -27,7 +26,7 @@ function badgeFor(drawn: boolean, birthdays: { name: string; days: number }[]) {
 export default async function GroupsPage() {
   const user = await requireUser();
   const mine = await db
-    .select({ id: groups.id, name: groups.name, ownerId: groups.ownerId })
+    .select({ id: groups.id, name: groups.name, ownerId: groups.ownerId, appearance: groups.appearance })
     .from(groupMembers)
     .innerJoin(groups, eq(groups.id, groupMembers.groupId))
     .where(eq(groupMembers.userId, user.id))
@@ -48,7 +47,6 @@ export default async function GroupsPage() {
       ])
     : [[], new Map<string, { available: number; mine: number }>(), []];
 
-  const appearance = parseAppearance((await cookies()).get(APPEARANCE_COOKIE)?.value);
   const drawn = new Set(draws.map((d) => d.groupId));
 
   return (
@@ -87,16 +85,18 @@ export default async function GroupsPage() {
                 badge={badge}
                 members={faces}
                 stats={{ members: members.length, available: count?.available ?? 0, mine: count?.mine ?? 0 }}
-                background={cardBackground(appearance[g.id])}
+                background={cardBackground(g.appearance)}
                 action={
-                  <GroupAppearanceButton
-                    groupId={g.id}
-                    name={g.name}
-                    ownerLabel={ownerLabel}
-                    badge={badge}
-                    members={faces}
-                    value={appearance[g.id]}
-                  />
+                  g.ownerId === user.id && (
+                    <GroupAppearanceButton
+                      groupId={g.id}
+                      name={g.name}
+                      ownerLabel={ownerLabel}
+                      badge={badge}
+                      members={faces}
+                      value={g.appearance ?? undefined}
+                    />
+                  )
                 }
               />
             );

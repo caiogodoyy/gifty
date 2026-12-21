@@ -1,10 +1,5 @@
-// Aparência dos cards de grupo escolhida por cada pessoa (cor ou imagem pronta).
-// Fica só num cookie do aparelho; os outros membros continuam vendo a cor padrão.
+// Aparência dos cards de grupo escolhida pelo criador (cor ou imagem pronta), em `groups.appearance`.
 // Sem `server-only`: as listas também são usadas na folha "Personalizar" (cliente).
-
-export const APPEARANCE_COOKIE = "gifty-aparencia";
-export const APPEARANCE_MAX_AGE = 60 * 60 * 24 * 365; // 1 ano
-const MAX_ENTRIES = 20;
 
 export const CARD_COLORS = [
   { id: "terracota", name: "Terracota", hex: "#bf6244" },
@@ -41,12 +36,8 @@ export const CARD_COVERS = [
 
 export const DEFAULT_COLOR = CARD_COLORS[0];
 
-/** Valor salvo por grupo: `cor:<id>` ou `capa:<id>`. */
+/** Valor salvo no grupo: `cor:<id>` ou `capa:<id>`. */
 export type Appearance = `cor:${string}` | `capa:${string}`;
-export type AppearanceMap = Record<string, Appearance>;
-
-const GROUP_ID_RE = /^[\w-]{1,64}$/;
-
 export function isValidAppearance(value: unknown): value is Appearance {
   if (typeof value !== "string") return false;
   const [kind, id] = value.split(":");
@@ -55,28 +46,10 @@ export function isValidAppearance(value: unknown): value is Appearance {
   return false;
 }
 
-/** Lê o cookie e descarta tudo o que não for reconhecido (o cookie pode ter sido editado). */
-export function parseAppearance(raw: string | undefined): AppearanceMap {
-  if (!raw) return {};
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return {};
-  }
-  if (!data || typeof data !== "object" || Array.isArray(data)) return {};
-  const out: AppearanceMap = {};
-  for (const [groupId, value] of Object.entries(data)) {
-    if (Object.keys(out).length >= MAX_ENTRIES) break;
-    if (GROUP_ID_RE.test(groupId) && isValidAppearance(value)) out[groupId] = value;
-  }
-  return out;
-}
-
 export type CardBackground = { kind: "color"; hex: string } | { kind: "cover"; src: string; hex: string };
 
 /** Fundo do card de grupo; sem escolha (ou escolha inválida), a cor padrão. */
-export function cardBackground(value: string | undefined): CardBackground {
+export function cardBackground(value: string | null | undefined): CardBackground {
   if (value && isValidAppearance(value)) {
     const [kind, id] = value.split(":");
     if (kind === "capa") return { kind: "cover", src: `/covers/${id}.svg`, hex: DEFAULT_COLOR.hex };

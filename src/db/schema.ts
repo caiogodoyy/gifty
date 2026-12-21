@@ -22,6 +22,7 @@ export const groups = sqliteTable("groups", {
   name: text("name").notNull(),
   inviteCode: text("invite_code").notNull().unique(),
   ownerId: text("owner_id").notNull().references(() => users.id),
+  appearance: text("appearance"), // card escolhido pelo criador: "cor:<id>" ou "capa:<id>"; null = padrão
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(now),
 });
 

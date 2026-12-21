@@ -90,9 +90,6 @@ export function SecretSantaForm({ groupId, groupName, isOwner, memberCount, rece
           <p className="text-body-md text-ink-soft">
             Cada pessoa do grupo tira outra em segredo. Ninguém vê os pares dos outros, nem você: cada um vê só quem tirou.
           </p>
-          <p className="text-body-sm text-ink-soft">
-            Se alguém entrar ou sair do grupo depois, o sorteio é apagado e precisa ser refeito.
-          </p>
           {memberCount < MIN_DRAW && (
             <p className="rounded-md bg-highlight p-3 text-body-sm text-ink">
               O sorteio precisa de pelo menos {MIN_DRAW} pessoas. Convide mais gente para o grupo.
@@ -103,6 +100,9 @@ export function SecretSantaForm({ groupId, groupName, isOwner, memberCount, rece
               Sortear
             </SubmitButton>
           </form>
+          <p className="text-body-sm text-ink-soft">
+            Se alguém entrar ou sair do grupo depois, o sorteio é apagado e precisa ser refeito.
+          </p>
         </Modal>
       )}
     </>

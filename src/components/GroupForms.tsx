@@ -61,9 +61,6 @@ function JoinGroupForm() {
           onChange={(e) => setCode(formatCode(e.target.value, code))}
         />
       </label>
-      <p className="text-body-sm text-ink-soft">
-        Peça o código a quem criou o grupo. Se o grupo já tiver sorteado o amigo secreto, o sorteio é apagado e precisa ser refeito.
-      </p>
       <SubmitButton className="btn w-full">Entrar no grupo</SubmitButton>
     </form>
   );

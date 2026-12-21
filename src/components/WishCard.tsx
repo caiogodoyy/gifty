@@ -36,114 +36,104 @@ export function WishImage({ src, size = 30 }: { src: string | null; size?: numbe
   return <GiftIcon className="text-ink-soft" style={{ width: size, height: size }} />;
 }
 
-type Props = {
+type RowProps = {
   name: string;
   description: string | null;
   imageUrl: string | null;
-  hasLink?: boolean;
+  id?: string;
   /** Reserva como o visitante a vê; sempre nula na lista do próprio dono (regra de sigilo). */
   reservation?: { tone: "mine" | "other"; label: string } | null;
   /** Anima a faixa e o laço (só logo depois de reservar). */
   animate?: boolean;
-  /** Abre o detalhe (ou a edição) ao tocar na imagem ou no texto. */
-  onOpen?: () => void;
-  /** Alternativa a `onOpen` para páginas de servidor: imagem e texto viram link. */
+  /** Alternativa a `onOpen` para páginas de servidor: nome e descrição viram link. */
   href?: string;
   openLabel?: string;
-  /** Botão no canto da imagem (ex.: "Recebi o presente" na própria lista). */
-  corner?: React.ReactNode;
-  /** Ações no pé do card (Reservar, Cancelar reserva etc.). */
-  children?: React.ReactNode;
-  id?: string;
+  /** Texto à esquerda do rodapé quando não há reserva (ex.: "Para X"). */
+  status?: React.ReactNode;
+  /** Reserva própria recém-cancelada: a faixa e o laço saem com a animação inversa. */
+  unwrapping?: boolean;
+  onUnwrapped?: () => void;
+  /** Link da loja: vira um botão com o ícone, ao lado do título. */
+  storeUrl: string | null;
+  /** Abre o detalhe pelo nome/descrição; sem ele (própria lista), o texto não é clicável. */
+  onOpen?: () => void;
+  /** Botão no fim da linha (Reservar ou Cancelar); ausente quando outra pessoa reservou. */
+  action?: React.ReactNode;
 };
 
-/**
- * Card de desejo em grade: imagem numa "bandeja" com borda dentro do card branco,
- * nome e descrição com até 2 linhas e as ações embaixo.
- * Não é "use client", mas recebe `onOpen`: use dentro de componentes cliente.
- */
-export function WishCard({
-  name,
-  description,
-  imageUrl,
-  hasLink,
-  reservation,
-  animate,
-  onOpen,
-  href,
-  openLabel,
-  corner,
-  children,
-  id,
-}: Props) {
+/** Card de desejo em linha (listas de desejos): imagem, texto e um rodapé com o estado e a ação. O detalhe abre só pelo nome/descrição, e só se o item não estiver reservado. */
+export function WishRow({ id, name, description, imageUrl, storeUrl, reservation, animate, unwrapping, onUnwrapped, onOpen, href, openLabel, status, action }: RowProps) {
   const mine = reservation?.tone === "mine";
   const other = reservation?.tone === "other";
-  // botão (cliente), link (servidor) ou só um bloco; função comum, não componente, para não remontar a cada render
-  const open = (className: string, inner: React.ReactNode, extra: { tabIndex?: number; "aria-label"?: string } = {}) =>
-    onOpen ? (
-      <button type="button" onClick={onOpen} className={className} {...extra}>
-        {inner}
-      </button>
-    ) : href ? (
-      <Link href={href} className={className} {...extra}>
-        {inner}
-      </Link>
-    ) : (
-      <div className={className}>{inner}</div>
-    );
-  const opens = !!(onOpen || href);
-
+  const leaving = unwrapping && !reservation;
+  const textClass = "flex min-h-11 min-w-0 flex-1 flex-col gap-0.5";
+  const text = (
+    <>
+      <h3 className={`line-clamp-2 break-words text-title-md ${other ? "text-ink-soft" : ""}`}>{name}</h3>
+      {description && <p className="line-clamp-2 break-words text-body-sm text-ink-soft">{description}</p>}
+    </>
+  );
   return (
     <li
       id={id}
-      className={`relative flex scroll-mt-32 flex-col overflow-hidden rounded-[18px] ${
-        other
-          ? "border border-outline bg-[#fbf8f3]"
-          : mine
-            ? "bg-surface-card shadow-card ring-2 ring-secondary"
-            : "bg-surface-card shadow-card"
+      // a faixa é a última a sair: quando termina, o desembrulho acabou
+      onAnimationEnd={leaving ? (e) => e.animationName === "unwrap-band" && onUnwrapped?.() : undefined}
+      className={`flex scroll-mt-32 gap-3 rounded-2xl p-2.5 transition-colors ${
+        reservation ? "bg-[#f2f2f1]" : "bg-surface-card shadow-card"
       }`}
     >
-      {open(
-        `relative mx-2 mt-2 flex h-[120px] items-center justify-center overflow-hidden rounded-md border border-[#ebe5dc] bg-surface-high ${
-          animate ? "wrap-animate" : ""
-        }`,
-        <>
+      <div
+        className={`relative flex h-28 w-28 shrink-0 items-center justify-center self-center overflow-hidden rounded-xl bg-surface-high ${leaving ? "wrap-reverse" : animate ? "wrap-animate" : ""}`}
+      >
+        {/* reservado: a foto fica em preto e branco; o véu e a faixa mantêm a cor */}
+        <span className={`absolute inset-0 flex items-center justify-center ${reservation ? "grayscale" : ""}`}>
           <WishImage src={imageUrl} />
-          {reservation && (
-            <>
-              <GiftRibbon tone={reservation.tone} />
-              <span
-                className={`absolute bottom-2 left-2 rounded-full px-2 py-[3px] text-[11px] font-bold leading-4 ${
-                  mine ? "bg-secondary text-white" : "bg-highlight text-primary-on"
-                }`}
-              >
-                {reservation.label}
-              </span>
-            </>
+        </span>
+        {/* véu sobre a imagem reservada, na cor da faixa (verde: sua; vermelho: de outra pessoa) */}
+        {reservation && <span aria-hidden className={`absolute inset-0 ${mine ? "bg-secondary-container/80" : "bg-error/15"}`} />}
+        {(reservation || leaving) && <GiftRibbon tone={reservation?.tone ?? "mine"} />}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col pt-0.5">
+        <div className="flex items-start gap-1">
+          {/* item reservado, ou sem `onOpen` nem `href`: o texto vira um bloco sem clique */}
+          {!reservation && onOpen ? (
+            <button type="button" onClick={onOpen} className={`${textClass} rounded-sm text-left`}>
+              {text}
+            </button>
+          ) : !reservation && href ? (
+            <Link href={href} aria-label={openLabel} className={`${textClass} rounded-sm`}>
+              {text}
+            </Link>
+          ) : (
+            <div className={textClass}>{text}</div>
           )}
-          {hasLink && (
-            <span
-              aria-hidden
-              className="absolute left-2 top-2 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/90 text-primary-on"
+          {storeUrl && (
+            // margem negativa: o toque continua com 44px sem aumentar a altura do card
+            <a
+              href={storeUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              aria-label={`Ver ${name} na loja`}
+              title="Ver na loja"
+              className="-mr-1.5 -mt-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             >
-              <ExternalIcon className="h-3.5 w-3.5" />
-            </span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-outline bg-surface-card text-primary-on">
+                <ExternalIcon className="h-4 w-4" />
+              </span>
+            </a>
           )}
-        </>,
-        { "aria-label": opens ? (openLabel ?? `Ver ${name}`) : undefined },
-      )}
-      {corner}
-      <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5">
-        {open(
-          "flex flex-1 flex-col gap-0.5 text-left",
-          <>
-            <h3 className={`line-clamp-2 break-words text-[14px] font-bold leading-[19px] ${other ? "text-ink-soft" : ""}`}>{name}</h3>
-            {description && <p className="line-clamp-2 break-words text-[12px] leading-4 text-ink-soft">{description}</p>}
-          </>,
-          { tabIndex: opens ? -1 : undefined },
-        )}
-        {children}
+        </div>
+        <div className="mt-auto flex min-h-11 items-end justify-between gap-2 pt-1">
+          {reservation ? (
+            <span className={`mb-2.5 flex min-w-0 items-center gap-1.5 text-label-sm ${mine ? "text-secondary-on" : "text-ink-soft"}`}>
+              <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${mine ? "bg-secondary" : "bg-primary"}`} />
+              <span className="truncate">{reservation.label}</span>
+            </span>
+          ) : (
+            <span className="flex min-h-11 min-w-0 items-center">{status}</span>
+          )}
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
       </div>
     </li>
   );

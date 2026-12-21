@@ -27,19 +27,21 @@ notificações, modo escuro.
 
 | # | Decisão | Proposta |
 |---|---|---|
-| D1 | Onde guardar a aparência do card de grupo | Cookie `gifty-aparencia` (1 ano), gravado por uma Server Action que valida os valores; lido no servidor para a página já vir certa. Vale só naquele aparelho. |
+| D1 | Onde guardar a aparência do card de grupo | Coluna `groups.appearance`; só o criador escolhe e todos os membros veem. (Substitui o cookie `gifty-aparencia` da primeira versão.) |
 | D2 | Selo de amigo secreto no card do grupo | Sem data no banco: **"Amigo secreto sorteado"** quando houver sorteio; senão o aniversário mais próximo em até 7 dias ("Aniversário do Bruno em 5 dias"); senão sem selo. |
 | D3 | Números nos cards de Grupos ("para reservar", "reservas suas") | Contam só itens de **outros** membros, nunca os do visitante (regra 1 do `CLAUDE.md`). |
 | D4 | Protótipo no repositório | **Aprovado com ajuste:** `prototipo/` não é commitado; fica só local, como guia do desenvolvimento, e é apagado antes de abrir o PR. |
 
-## 4. Aparência dos cards de grupo (cookie)
+## 4. Aparência dos cards de grupo
+
+> Atualização: o armazenamento em cookie descrito nesta seção foi substituído pela coluna `groups.appearance`, gravada só pelo criador (ver D1).
 
 - **Padrão:** terracota (`#bf6244`) em todos os grupos, para todos.
 - **Escolha pessoal:** 16 cores (terracota, laranja, mostarda, canela, vermelho, rosa, ameixa, roxo, azul, turquesa, verde, pinheiro, oliva, cinza, café, noite) ou 10 imagens prontas (listras, bolinhas, natal, aniversário, xadrez, noite estrelada, balões, folhagens, corações, papel kraft). Não há envio de foto.
 - `src/lib/appearance.ts` (novo, sem `server-only`): listas fixas `CARD_COLORS` e `CARD_COVERS`, `parseAppearance(cookie)` (ignora JSON inválido, ids fora da lista e mais de 20 entradas) e `cardBackground(value)`.
 - Imagens em `public/covers/<id>.svg`, geradas a partir de `prototipo/capas.js`.
 - Server Action `setGroupAppearance(groupId, value | null)`: `requireUser()`, exige que o visitante seja membro do grupo, valida o valor contra as listas e regrava o cookie (`sameSite: lax`, `secure` em produção, sem `httpOnly` porque não é segredo). `null` volta ao padrão.
-- **Folha "Personalizar [grupo]":** prévia do card fixa no topo, que muda na hora a cada toque; grade de cores (8 por linha); grade de imagens (2 por linha); "Voltar para a cor padrão" quando houver escolha. Texto: "Prévia do card. Só você vê, neste aparelho; os outros membros continuam vendo a cor padrão."
+- **Folha "Personalizar [grupo]":** título e X fixos na rolagem; prévia do card logo abaixo (rola junto e muda na hora a cada toque), sem texto; grade de cores (8 por linha); grade de imagens (2 por linha); "Voltar para a cor padrão" quando houver escolha.
 
 ## 5. Mudanças de servidor
 
@@ -55,12 +57,11 @@ notificações, modo escuro.
 - **`Modal` variante `sheet`:** sobe de baixo, com alça, cantos de cima arredondados e rolagem própria. Fecha **só pelo X ou Esc**; tocar no fundo não fecha (regra "uma única saída").
 - **`BottomNav`:** pílula escura flutuante; a aba ativa ganha fundo terracota com rótulo, as outras ficam só com ícone (`aria-label`).
 - **`FloatingBar` / `FloatingButton`:** botões fixos no canto inferior direito, acima da barra, parados durante a rolagem; a página ganha espaço extra no fim para nada ficar escondido.
-- **`WishCard`:**
-  - A imagem fica numa "bandeja" dentro do card branco (margem, cantos arredondados, borda fina `#ebe5dc`).
-  - Sem foto, mostra o **ícone padrão de hoje** (presente cinza em fundo claro).
-  - Nome e descrição têm no máximo 2 linhas.
-  - Quando reservado: **faixa diagonal** no canto superior direito com **laço desenhado** (duas alças com dobra, nó e pontas), em verde se a reserva é do visitante e terracota se é de outra pessoa. A faixa entra deslizando e o laço surge, só na hora de reservar. Sem papel listrado.
-  - O selo da reserva segue as regras de hoje ("Reservado por você", "Reservado · Nome" ou "Reservado").
+- **`WishRow`** (em `WishCard.tsx`; card em linha das listas de desejos e de Minhas Reservas):
+  - imagem à esquerda, nome e descrição (até 2 linhas) e rodapé com o estado e a ação; ícone de link ao lado do título quando há link;
+  - sem foto, mostra o **ícone padrão** (presente cinza em fundo claro);
+  - quando reservado (só nas telas dos grupos): card cinza claro, foto em preto e branco com véu (verde se a reserva é do visitante, vermelho se é de outra pessoa), **faixa diagonal com laço**, e não abre o detalhe;
+  - o rótulo segue as regras de sigilo ("Sua reserva", "Reservado · Nome" ou "Reservado").
 - **`BirthdayCard`:** card horizontal com fundo de confete, avatar com contorno dourado e chapéu de festa, "EM N DIAS", "AMANHÃ" ou "HOJE!", "Nome faz aniversário", a data por extenso e "Ver lista". Vários ficam empilhados.
 - **`SizeTags`:** etiquetas Blusa, Calça e Calçado (rótulo pequeno e valor grande).
 - **`GroupCard`:** parte colorida (cor ou imagem da seção 4) com o selo, o nome, "Criado por …", os avatares (máximo 4 e depois "+N") e o botão de paleta; embaixo, a faixa membros, para reservar e reservas suas.
@@ -93,26 +94,23 @@ O header com logo e avatar continua em todas as telas. Não há capas de fundo n
 ### 7.3 Lista do membro (`/groups/[id]/members/[userId]`)
 - `PageBack` com o nome do grupo; avatar grande centralizado, nome e descrição (`notes`) entre aspas.
 - Selos: "Aniversário em N dias · 26 dez" (até 7 dias) e **"Seu amigo secreto"**. Este só aparece quando a linha do visitante no sorteio aponta para essa pessoa (regra 2).
-- `SizeTags`; "Desejos · N no total"; filtro **Todos / Disponíveis / Meus** com contagem e mensagem própria quando vazio.
-- Grade de `WishCard`:
+- `SizeTags`; filtro **Todos / Disponíveis** com contagem e mensagem própria quando vazio.
+- Cards em linha (`WishRow`):
   - **disponível:** "Reservar";
-  - **meu:** contorno verde e "Cancelar reserva";
-  - **de outra pessoa:** card apagado e "Já tem dono".
-  - Ícone de loja no canto superior esquerdo quando há link.
-- **Detalhe do desejo** (folha): imagem grande, "Desejo de Nome", nome e descrição selecionáveis, botão da loja com o domínio, e Reservar ou Cancelar. Reservar fecha a folha e anima a faixa e o laço.
+  - **meu:** "Cancelar";
+  - **de outra pessoa:** sem botão.
+- **Detalhe do desejo** (folha): nome do item como título da folha, imagem grande, descrição (nome e descrição selecionáveis), botão da loja com o domínio, e Reservar ou Cancelar. Reservar fecha a folha e anima a faixa e o laço.
 - Reservar e cancelar continuam otimistas, e o componente cliente recebe só os campos visíveis ao visitante.
 
 ### 7.4 Minha Lista (`/wishlist`)
 - Título e "N desejos"; aviso verde no formato atual (olho riscado, "Seus grupos veem esta lista. Reservas continuam secretas para você."); chips de tamanho.
-- Grade de cards. Cada card tem:
-  - o check de "recebi" em contorno no canto;
-  - o domínio da loja **só quando há link**;
-  - o lápis;
-  - e abre a edição quando tocado.
+- Cards em linha, a mesma estrutura da lista de outro membro. Cada card tem:
+  - o ícone de link ao lado do título, **só quando há link**;
+  - no rodapé, o check de "recebi" e o lápis;
+  - tocar no card não abre nada: a edição é só pelo lápis.
 - Botão fixo **+ Novo desejo**. Com a lista vazia ele some e fica a ilustração com "Adicionar o primeiro desejo".
 - **Não consulta `reservations`** (regra 1).
 - **Novo e Editar desejo** (folha):
-  - no topo, aviso em destaque "Só o nome do produto é obrigatório. O resto é opcional.";
   - prévia da imagem ao lado do campo **Endereço da imagem**, sem legenda;
   - depois Nome do produto (com `*` em destaque), Descrição e Link da loja;
   - "Remover da lista" na edição;
@@ -124,9 +122,9 @@ O header com logo e avatar continua em todas as telas. Não há capas de fundo n
   - avatar grande com lápis (abre `AvatarPicker`);
   - nome, e-mail e descrição;
   - selo "Seu aniversário é em N dias" quando faltar 7 dias ou menos.
-- Números tocáveis: desejos (leva a `/wishlist`), grupos (leva a `/groups`), reservas (leva a `/profile/reservations`).
+- Números de desejos, grupos e reservas: só informativos, não clicáveis.
 - **Meus Tamanhos** em `SizeTags`, com "Editar" (o popup de hoje).
-- **Minhas Reservas:** fileira deslizante de mini cards **sem faixa nem laço** (o laço fica só nas telas internas dos grupos), "Para Nome", levando à lista da pessoa. Sem a legenda "Só você vê". Vazio: texto de ajuda.
+- **Minhas Reservas:** até 2 mini cards e um card "Ver todas" (grade de 3), **sem faixa nem laço** (o laço fica só nas telas internas dos grupos), "Para Nome", levando à lista da pessoa. Sem a legenda "Só você vê". Vazio: texto de ajuda.
 - **Conta:** **Editar Perfil**, **Alterar Senha** (sai de dentro de Editar Perfil e vira item próprio) e **Ajuda & Suporte**; depois **Sair da conta**.
 
 ## 8. O que não muda
@@ -145,7 +143,7 @@ Banco de dados e `db:push`; regras de sigilo e autorização; limites de campos;
 ## 10. Entregas (um commit por fase nesta branch, um PR ao final)
 
 1. **Base:** `appearance.ts` e as SVGs, `setGroupAppearance`, sorteio com mínimo de 3, testes.
-2. **Componentes compartilhados:** variante `sheet` do `Modal`, `BottomNav` nova, `WishCard`, `GroupCard`, `BirthdayCard`, `SizeTags`.
+2. **Componentes compartilhados:** variante `sheet` do `Modal`, `BottomNav` nova, `WishRow`, `GroupCard`, `BirthdayCard`, `SizeTags`.
 3. **Grupos e página do grupo:** personalizar, criar, entrar, convite, popup do amigo secreto, gerenciar, deletar e sair.
 4. **Lista do membro:** filtros e detalhe do desejo.
 5. **Minha Lista:** cards, botão fixo, folha de novo e editar, "Ganhou o presente?".

@@ -32,7 +32,7 @@ export default async function WishlistPage() {
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="flex flex-col gap-3">
             {mine.map((item) => (
               // só os campos que o card mostra vão para o cliente
               <EditableItem key={item.id} item={{ id: item.id, name: item.name, description: item.description, url: item.url, imageUrl: item.imageUrl }} />

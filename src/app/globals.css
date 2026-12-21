@@ -69,6 +69,19 @@
   }
 }
 @keyframes fade-in { from { opacity: 0; } }
+
+/*
+ * Troca de tela: o conteúdo entra em fade (o header fica parado). Só opacidade e sem manter o
+ * estado final, para não prender elementos `fixed`/`sticky` da página.
+ */
+@layer components {
+  main > :not(header) { animation: fade-in 0.22s ease-out backwards; }
+  /* o spinner só aparece se a tela demorar, para não piscar nas trocas rápidas */
+  .loading-delayed { animation: fade-in 0.2s 0.25s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    main > :not(header) { animation: none; }
+  }
+}
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
 /* reserva "embrulhada": faixa diagonal e laço no canto da imagem do desejo */
@@ -77,12 +90,19 @@
   .wrap-bow { position: absolute; right: 2px; top: 9px; filter: drop-shadow(0 2px 2px rgba(74,44,34,.3)); }
   .wrap-animate .wrap-band { animation: wrap-band 0.45s 0.1s cubic-bezier(.2,.9,.3,1.1) both; }
   .wrap-animate .wrap-bow { animation: wrap-bow 0.5s 0.35s cubic-bezier(.2,.9,.3,1.5) both; }
+  /* cancelar a reserva: o laço some e depois a faixa sai (o inverso de embrulhar) */
+  .wrap-reverse .wrap-bow { animation: unwrap-bow 0.4s cubic-bezier(.5,-.5,.8,.1) both; }
+  .wrap-reverse .wrap-band { animation: unwrap-band 0.45s 0.3s cubic-bezier(.8,-.1,.8,.1) both; }
   @media (prefers-reduced-motion: reduce) {
     .wrap-animate .wrap-band, .wrap-animate .wrap-bow { animation: none; }
+    /* quase instantâneo, mas ainda dispara o `animationend` */
+    .wrap-reverse .wrap-band, .wrap-reverse .wrap-bow { animation-duration: 1ms; animation-delay: 0s; }
   }
 }
 @keyframes wrap-band { from { transform: translate(70px, -70px) rotate(45deg); } }
 @keyframes wrap-bow { from { transform: scale(0) rotate(-40deg); } }
+@keyframes unwrap-band { to { transform: translate(70px, -70px) rotate(45deg); } }
+@keyframes unwrap-bow { to { transform: scale(0) rotate(-40deg); } }
 
 @keyframes nav-progress {
   from { transform: translateX(-100%); }

@@ -26,8 +26,9 @@ export function Modal({
   className = "",
   dismissible = true,
   variant = "center",
+  stickyHeader = false,
 }: {
-  title: string;
+  title: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
   icon?: React.ReactNode;
@@ -39,6 +40,8 @@ export function Modal({
   /** false: sem X nem Esc; o fechamento fica por conta dos botões do conteúdo. */
   dismissible?: boolean;
   variant?: "center" | "sheet";
+  /** Só em folhas sem `icon`: título e X ficam fixos no topo durante a rolagem. */
+  stickyHeader?: boolean;
 }) {
   const titleId = useId();
   const close = useRef(onClose);
@@ -90,7 +93,11 @@ export function Modal({
       >
         {sheet && <span aria-hidden className="-mb-2 h-[5px] w-10 shrink-0 self-center rounded-full bg-outline-strong" />}
         {!icon ? (
-          <div className="flex w-full items-center justify-between gap-2">
+          <div
+            className={`flex items-center justify-between gap-2 ${
+              stickyHeader ? "sticky -top-2.5 z-10 -mx-5 shrink-0 bg-surface px-5 py-2" : "w-full"
+            }`}
+          >
             <div className="flex min-w-0 items-center gap-3">
               {titleIcon}
               {heading}

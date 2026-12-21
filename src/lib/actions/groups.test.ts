@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { groupMembers, groups, items, MAX_GROUPS, reservations, secretSanta } from "@/db/schema";
@@ -15,7 +14,6 @@ import {
   removeMember,
   setGroupAppearance,
 } from "./groups";
-import { APPEARANCE_COOKIE, parseAppearance } from "@/lib/appearance";
 
 const OWNER_ONLY = "Apenas o criador";
 const draws = () => db.select().from(secretSanta);
@@ -194,32 +192,25 @@ describe("reservas e grupos em comum", () => {
 });
 
 describe("aparência do card do grupo", () => {
-  const saved = async () => parseAppearance((await cookies()).get(APPEARANCE_COOKIE)?.value);
+  const saved = async () => (await db.select().from(groups).where(eq(groups.id, "familia")))[0].appearance;
 
-  beforeEach(async () => (await cookies()).delete(APPEARANCE_COOKIE));
-
-  it("membro escolhe cor ou imagem e pode voltar ao padrão", async () => {
-    await loginAs("ana");
+  it("o criador escolhe cor ou imagem para todos e pode voltar ao padrão", async () => {
+    await loginAs("dono");
     await setGroupAppearance("familia", "cor:azul");
-    expect(await saved()).toEqual({ familia: "cor:azul" });
+    expect(await saved()).toBe("cor:azul");
     await setGroupAppearance("familia", "capa:natal");
-    expect(await saved()).toEqual({ familia: "capa:natal" });
+    expect(await saved()).toBe("capa:natal");
     await setGroupAppearance("familia", null);
-    expect(await saved()).toEqual({});
+    expect(await saved()).toBeNull();
   });
 
-  it("recusa quem não é membro e valores fora da lista", async () => {
-    await loginAs("nova");
-    await expect(setGroupAppearance("familia", "cor:azul")).rejects.toThrow("não participa");
-    await loginAs("ana");
+  it("recusa membro comum, quem é de fora e valores fora da lista", async () => {
+    for (const id of ["ana", "nova"]) {
+      await loginAs(id);
+      await expect(setGroupAppearance("familia", "cor:azul")).rejects.toThrow("criador");
+    }
+    await loginAs("dono");
     await expect(setGroupAppearance("familia", "cor:#000")).rejects.toThrow("inválida");
-    expect(await saved()).toEqual({});
-  });
-
-  it("tira do cookie grupos de que a pessoa já não participa", async () => {
-    (await cookies()).set(APPEARANCE_COOKIE, JSON.stringify({ antigo: "cor:verde" }));
-    await loginAs("ana");
-    await setGroupAppearance("familia", "cor:azul");
-    expect(await saved()).toEqual({ familia: "cor:azul" });
+    expect(await saved()).toBeNull();
   });
 });

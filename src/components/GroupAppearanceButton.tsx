@@ -13,13 +13,13 @@ type Props = {
   ownerLabel: string;
   badge: string | null;
   members: { name: string; emoji: string | null }[];
-  /** Escolha atual do visitante (`cor:<id>`, `capa:<id>`) ou undefined (padrão). */
+  /** Escolha atual do grupo (`cor:<id>`, `capa:<id>`) ou undefined (padrão). */
   value: string | undefined;
 };
 
 /**
- * Botão de paleta no card do grupo: abre a folha "Personalizar" com a prévia do card no topo,
- * que muda na hora a cada toque. A escolha vale só para o visitante, neste aparelho (cookie).
+ * Botão de paleta no card do grupo: abre a folha "Personalizar" com título e X fixos e a prévia do card logo abaixo,
+ * que muda na hora a cada toque. Só aparece para o criador; a escolha vale para todos os membros.
  */
 export function GroupAppearanceButton({ groupId, name, ownerLabel, badge, members, value }: Props) {
   const [open, setOpen] = useState(false);
@@ -46,14 +46,9 @@ export function GroupAppearanceButton({ groupId, name, ownerLabel, badge, member
       </button>
 
       {open && (
-        <Modal variant="sheet" title={`Personalizar ${name}`} onClose={close} className="!pt-2.5">
-          <div className="sticky -top-2.5 z-10 -mx-5 bg-surface px-5 pb-3 pt-1">
-            <div className="overflow-hidden rounded-xl shadow-group">
-              <GroupCardTop name={name} ownerLabel={ownerLabel} badge={badge} members={members} background={cardBackground(current)} />
-            </div>
-            <p className="mt-2.5 text-body-sm text-ink-soft">
-              Prévia do card. Só você vê, neste aparelho; os outros membros continuam vendo a cor padrão.
-            </p>
+        <Modal variant="sheet" title={`Personalizar ${name}`} onClose={close} stickyHeader>
+          <div className="shrink-0 overflow-hidden rounded-xl shadow-group">
+            <GroupCardTop name={name} ownerLabel={ownerLabel} badge={badge} members={members} background={cardBackground(current)} />
           </div>
 
           <fieldset className="flex flex-col gap-2">

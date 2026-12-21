@@ -12,7 +12,7 @@ const TABS = [
 
 /**
  * Barra de navegação inferior: pílula escura flutuante. A aba ativa ganha fundo terracota
- * e rótulo; as outras mostram só o ícone (com `aria-label`).
+ * e rótulo (com animação); as outras mostram só o ícone (com `aria-label`).
  */
 export function BottomNav() {
   const path = usePathname();
@@ -32,12 +32,19 @@ export function BottomNav() {
                 href={href}
                 aria-current={on ? "page" : undefined}
                 aria-label={on ? undefined : label}
-                className={`flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full text-label-md transition-colors focus-visible:ring-offset-2 focus-visible:ring-offset-ink ${
+                className={`flex h-11 min-w-[44px] items-center justify-center rounded-full text-label-md transition-all duration-300 ease-out motion-reduce:transition-none focus-visible:ring-offset-2 focus-visible:ring-offset-ink ${
                   on ? "bg-primary px-4 text-white" : "px-3 text-surface-high"
                 }`}
               >
                 <Icon className="h-[22px] w-[22px]" />
-                {on && label}
+                {/* sempre montado, para o rótulo abrir e fechar com animação */}
+                <span
+                  className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out motion-reduce:transition-none ${
+                    on ? "ml-1.5 max-w-[8rem] opacity-100" : "max-w-0 opacity-0"
+                  }`}
+                >
+                  {label}
+                </span>
               </Link>
             </li>
           );

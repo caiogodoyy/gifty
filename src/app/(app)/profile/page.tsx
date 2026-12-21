@@ -6,7 +6,7 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { AccountRows, AvatarButton, EditSizesButton } from "@/components/ProfileSections";
 import { SizeTags } from "@/components/SizeTags";
 import { WishImage } from "@/components/WishCard";
-import { CakeIcon } from "@/components/Icons";
+import { CakeIcon, GiftIcon } from "@/components/Icons";
 import { requireUser } from "@/lib/auth";
 import { groupIdsOf } from "@/lib/access";
 import { daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
@@ -25,10 +25,10 @@ export default async function ProfilePage() {
   const days = user.birthDate ? daysUntilBirthday(user.birthDate) : null;
   const hasSizes = !!(user.shirtSize || user.pantsSize || user.shoeSize);
 
-  const stats: [number, string, string, string][] = [
-    [wishes?.n ?? 0, "desejo", "desejos", "/wishlist"],
-    [groupIds.length, "grupo", "grupos", "/groups"],
-    [reserved.length, "reserva", "reservas", "/profile/reservations"],
+  const stats: [number, string, string][] = [
+    [wishes?.n ?? 0, "desejo", "desejos"],
+    [groupIds.length, "grupo", "grupos"],
+    [reserved.length, "reserva", "reservas"],
   ];
 
   return (
@@ -49,12 +49,10 @@ export default async function ProfilePage() {
       </section>
 
       <ul className="grid grid-cols-3 gap-2">
-        {stats.map(([n, one, many, href]) => (
-          <li key={href}>
-            <Link href={href} className="flex flex-col items-center rounded-lg bg-surface-card py-3 shadow-card transition active:scale-[.97]">
-              <b className="text-headline-md">{n}</b>
-              <span className="text-label-sm text-ink-soft">{n === 1 ? one : many}</span>
-            </Link>
+        {stats.map(([n, one, many]) => (
+          <li key={many} className="flex flex-col items-center rounded-lg bg-surface-card py-3 shadow-card">
+            <b className="text-headline-md">{n}</b>
+            <span className="text-label-sm text-ink-soft">{n === 1 ? one : many}</span>
           </li>
         ))}
       </ul>
@@ -72,20 +70,13 @@ export default async function ProfilePage() {
       </section>
 
       <section aria-labelledby="reservations-title" className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <h2 id="reservations-title" className="section-title">Minhas Reservas</h2>
-          {reserved.length > 0 && (
-            <Link href="/profile/reservations" className="btn-link !text-primary-on">
-              Ver todas
-            </Link>
-          )}
-        </div>
+        <h2 id="reservations-title" className="section-title">Minhas Reservas</h2>
         {reserved.length === 0 ? (
           <p className="text-body-sm text-ink-soft">O que você reservar nas listas dos grupos aparece aqui.</p>
         ) : (
-          // fileira deslizante; sem faixa nem laço (o laço fica só nas telas internas dos grupos)
-          <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {reserved.map((r) => {
+          // até 2 reservas + o card "Ver todas"; sem faixa nem laço (o laço fica só nas telas internas dos grupos)
+          <ul className="grid grid-cols-3 gap-2.5">
+            {reserved.slice(0, 2).map((r) => {
               const card = (
                 <>
                   <span className="relative mx-1.5 mt-1.5 flex h-[86px] items-center justify-center overflow-hidden rounded-[10px] border border-[#ebe5dc] bg-surface-high">
@@ -98,17 +89,28 @@ export default async function ProfilePage() {
                 </>
               );
               return (
-                <li key={r.id} className="w-[132px] shrink-0 snap-start">
+                <li key={r.id} className="min-w-0">
                   {r.groupId ? (
-                    <Link href={`/groups/${r.groupId}/members/${r.ownerId}#item-${r.id}`} className="flex flex-col rounded-[14px] bg-surface-card shadow-card">
+                    <Link href={`/groups/${r.groupId}/members/${r.ownerId}#item-${r.id}`} className="flex h-full flex-col rounded-[14px] bg-surface-card shadow-card">
                       {card}
                     </Link>
                   ) : (
-                    <div className="flex flex-col rounded-[14px] bg-surface-card shadow-card">{card}</div>
+                    <div className="flex h-full flex-col rounded-[14px] bg-surface-card shadow-card">{card}</div>
                   )}
                 </li>
               );
             })}
+            <li className="min-w-0">
+              <Link
+                href="/profile/reservations"
+                className="flex h-full min-h-[136px] flex-col items-center justify-center gap-2 rounded-[14px] bg-surface-card text-label-md text-primary-on shadow-card"
+              >
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container">
+                  <GiftIcon className="h-5 w-5" />
+                </span>
+                Ver todas
+              </Link>
+            </li>
           </ul>
         )}
       </section>
