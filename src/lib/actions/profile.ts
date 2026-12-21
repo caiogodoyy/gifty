@@ -46,7 +46,6 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
       shirtSize: field(formData, "shirtSize", 10),
       pantsSize: field(formData, "pantsSize", 10),
       shoeSize: field(formData, "shoeSize", 10),
-      notes: field(formData, "notes", 500),
     })
     .where(eq(users.id, user.id));
   revalidatePath("/profile");
@@ -81,6 +80,7 @@ export async function updateAccount(_: FormState, formData: FormData): Promise<(
   const email = text(formData, "email").trim().toLowerCase();
   const currentPassword = text(formData, "currentPassword");
   const birthDate = text(formData, "birthDate").trim();
+  const notes = field(formData, "notes", 500);
 
   if (!birthDateValid(birthDate)) return { error: "Data de nascimento inválida." };
   if (name.length < 2) return { error: "Informe seu nome." };
@@ -96,7 +96,7 @@ export async function updateAccount(_: FormState, formData: FormData): Promise<(
     if (await recentEmailChange(user.id)) return { error: "Aguarde 1 minuto para pedir outro link de confirmação." };
   }
 
-  await db.update(users).set({ name, birthDate }).where(eq(users.id, user.id));
+  await db.update(users).set({ name, birthDate, notes }).where(eq(users.id, user.id));
   revalidatePath("/", "layout");
   if (!emailChanged) return { error: undefined };
 

@@ -13,36 +13,47 @@ import { FloatingBar, FloatingButton } from "./Nav";
 import { CheckIcon, PlusIcon } from "./Icons";
 import { StoreLink } from "./StoreLink";
 import { useRequiredFields } from "./useRequiredFields";
+import { useHasChanges } from "./useHasChanges";
 
 type Item = { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
 
 /** Formulário de desejo (novo ou edição). Só o título é obrigatório, marcado com "*". */
 function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: FormData) => Promise<void>; submitLabel: string }) {
   const validation = useRequiredFields();
+  const [name, setName] = useState(item?.name ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
+  const [url, setUrl] = useState(item?.url ?? "");
+  const [image, setImage] = useState(item?.imageUrl?.startsWith("data:") ? "" : item?.imageUrl ?? "");
+  // na edição, "Salvar" só habilita com alguma mudança (espaços nas pontas não contam)
+  const changed = useHasChanges(
+    { name: item?.name, description: item?.description, url: item?.url, image: item?.imageUrl?.startsWith("data:") ? "" : item?.imageUrl },
+    { name, description, url, image },
+  );
 
   return (
     <form action={action} {...validation} className="flex flex-col gap-3">
-      <ImageField initial={item?.imageUrl} />
+      <ImageField initial={item?.imageUrl} onChange={setImage} />
       <label className="field">
         <span className="field-label">Nome do produto *</span>
         <input
           className="input"
           name="name"
           placeholder="Ex.: Caneca de Cerâmica"
-          defaultValue={item?.name}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           required
           maxLength={70}
         />
       </label>
       <label className="field">
         <span className="field-label">Descrição</span>
-        <textarea className="input resize-none" rows={3} name="description" placeholder="Marca, cor, modelo, tamanho" defaultValue={item?.description ?? ""} maxLength={500} />
+        <textarea className="input resize-none" rows={3} name="description" placeholder="Marca, cor, modelo, tamanho" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
       </label>
       <label className="field">
         <span className="field-label">Link da loja</span>
-        <input className="input" name="url" inputMode="url" placeholder="https://..." defaultValue={item?.url ?? ""} maxLength={500} />
+        <input className="input" name="url" inputMode="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
       </label>
-      <SubmitButton className="btn mt-1 w-full">{submitLabel}</SubmitButton>
+      <SubmitButton className="btn mt-1 w-full" blocked={!!item && !changed}>{submitLabel}</SubmitButton>
     </form>
   );
 }

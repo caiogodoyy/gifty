@@ -21,10 +21,19 @@ beforeEach(async () => {
 
 describe("perfil", () => {
   it("salva medidas, limitando o tamanho e tratando vazio como nulo", async () => {
-    await updateProfile(undefined, form({ shirtSize: "M", pantsSize: "  ", notes: "x".repeat(600) }));
+    await updateProfile(undefined, form({ shirtSize: "M", pantsSize: "  ", shoeSize: "41" }));
     const user = await ana();
-    expect(user).toMatchObject({ shirtSize: "M", pantsSize: null, shoeSize: null });
+    expect(user).toMatchObject({ shirtSize: "M", pantsSize: null, shoeSize: "41" });
+  });
+
+  it("salva a descrição junto com a conta, limitada a 500 caracteres, sem apagar medidas", async () => {
+    await updateProfile(undefined, form({ shirtSize: "G" }));
+    await updateAccount(undefined, form({ name: "Ana", email: "ana@teste.com", birthDate: "1990-12-20", notes: "x".repeat(600) }));
+    const user = await ana();
     expect(user.notes).toHaveLength(500);
+    expect(user.shirtSize).toBe("G");
+    await updateAccount(undefined, form({ name: "Ana", email: "ana@teste.com", birthDate: "1990-12-20", notes: "  " }));
+    expect((await ana()).notes).toBeNull();
   });
 
   it("aceita apenas emojis da lista como avatar", async () => {

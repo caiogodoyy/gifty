@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GiftIcon } from "./Icons";
 
 /** Imagem do desejo: somente a URL da imagem (nada é enviado nem armazenado). */
-export function ImageField({ initial }: { initial?: string | null }) {
+export function ImageField({ initial, onChange }: { initial?: string | null; onChange?: (value: string) => void }) {
   const [value, setValue] = useState(initial?.startsWith("data:") ? "" : initial ?? "");
   const [broken, setBroken] = useState(false);
   return (
@@ -25,7 +25,12 @@ export function ImageField({ initial }: { initial?: string | null }) {
             name="image"
             placeholder="https://..."
             value={value}
-            onChange={(e) => { setValue(e.target.value.trim()); setBroken(false); }}
+            onChange={(e) => {
+              const v = e.target.value.trim();
+              setValue(v);
+              setBroken(false);
+              onChange?.(v);
+            }}
             maxLength={500}
             inputMode="url"
           />
