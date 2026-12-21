@@ -56,7 +56,7 @@ export function FloatingBar({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Botão flutuante (ex.: "+ Desejo", "+ Criar grupo"); use dentro de `FloatingBar`. */
+/** Botão flutuante (ex.: "+ Novo desejo", "+ Criar grupo"); use dentro de `FloatingBar`. */
 export function FloatingButton({
   onClick,
   variant = "primary",

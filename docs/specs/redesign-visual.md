@@ -1,8 +1,8 @@
 # Spec: redesign visual do Gifty
 
 - **Branch:** `feat/redesign-visual` (a partir de `main` em `2578584`)
-- **Referência visual:** protótipo em `prototipo/index.html` + `prototipo/capas.js` (servir com `python3 -m http.server 3124 --directory prototipo` e abrir em formato de celular)
-- **Status:** aprovada em 21/12/2026 (revisão 3)
+- **Referência visual:** protótipo em HTML (`prototipo/`), usado só localmente durante o desenvolvimento e removido antes do PR (D4)
+- **Status:** aprovada em 21/12/2026 (revisão 3) e implementada nas fases 1 a 7 desta branch
 
 ## 1. Objetivo
 

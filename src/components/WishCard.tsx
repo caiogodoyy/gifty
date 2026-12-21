@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ExternalIcon, GiftIcon } from "./Icons";
 
 /** Cores da faixa e do laço: verde quando a reserva é do visitante, terracota quando é de outra pessoa. */
@@ -46,6 +47,8 @@ type Props = {
   animate?: boolean;
   /** Abre o detalhe (ou a edição) ao tocar na imagem ou no texto. */
   onOpen?: () => void;
+  /** Alternativa a `onOpen` para páginas de servidor: imagem e texto viram link. */
+  href?: string;
   openLabel?: string;
   /** Botão no canto da imagem (ex.: "Recebi o presente" na própria lista). */
   corner?: React.ReactNode;
@@ -59,51 +62,87 @@ type Props = {
  * nome e descrição com até 2 linhas e as ações embaixo.
  * Não é "use client", mas recebe `onOpen`: use dentro de componentes cliente.
  */
-export function WishCard({ name, description, imageUrl, hasLink, reservation, animate, onOpen, openLabel, corner, children, id }: Props) {
+export function WishCard({
+  name,
+  description,
+  imageUrl,
+  hasLink,
+  reservation,
+  animate,
+  onOpen,
+  href,
+  openLabel,
+  corner,
+  children,
+  id,
+}: Props) {
   const mine = reservation?.tone === "mine";
   const other = reservation?.tone === "other";
-  const Open = onOpen ? "button" : "div";
-  const openProps = onOpen ? { type: "button" as const, onClick: onOpen } : {};
+  // botão (cliente), link (servidor) ou só um bloco; função comum, não componente, para não remontar a cada render
+  const open = (className: string, inner: React.ReactNode, extra: { tabIndex?: number; "aria-label"?: string } = {}) =>
+    onOpen ? (
+      <button type="button" onClick={onOpen} className={className} {...extra}>
+        {inner}
+      </button>
+    ) : href ? (
+      <Link href={href} className={className} {...extra}>
+        {inner}
+      </Link>
+    ) : (
+      <div className={className}>{inner}</div>
+    );
+  const opens = !!(onOpen || href);
 
   return (
     <li
       id={id}
       className={`relative flex scroll-mt-32 flex-col overflow-hidden rounded-[18px] ${
-        other ? "border border-outline bg-[#fbf8f3]" : mine ? "bg-surface-card shadow-card ring-2 ring-secondary" : "bg-surface-card shadow-card"
+        other
+          ? "border border-outline bg-[#fbf8f3]"
+          : mine
+            ? "bg-surface-card shadow-card ring-2 ring-secondary"
+            : "bg-surface-card shadow-card"
       }`}
     >
-      <Open
-        {...openProps}
-        aria-label={onOpen ? openLabel ?? `Ver ${name}` : undefined}
-        className={`relative mx-2 mt-2 flex h-[120px] items-center justify-center overflow-hidden rounded-md border border-[#ebe5dc] bg-surface-high ${
+      {open(
+        `relative mx-2 mt-2 flex h-[120px] items-center justify-center overflow-hidden rounded-md border border-[#ebe5dc] bg-surface-high ${
           animate ? "wrap-animate" : ""
-        }`}
-      >
-        <WishImage src={imageUrl} />
-        {reservation && (
-          <>
-            <GiftRibbon tone={reservation.tone} />
+        }`,
+        <>
+          <WishImage src={imageUrl} />
+          {reservation && (
+            <>
+              <GiftRibbon tone={reservation.tone} />
+              <span
+                className={`absolute bottom-2 left-2 rounded-full px-2 py-[3px] text-[11px] font-bold leading-4 ${
+                  mine ? "bg-secondary text-white" : "bg-highlight text-primary-on"
+                }`}
+              >
+                {reservation.label}
+              </span>
+            </>
+          )}
+          {hasLink && (
             <span
-              className={`absolute bottom-2 left-2 rounded-full px-2 py-[3px] text-[11px] font-bold leading-4 ${
-                mine ? "bg-secondary text-white" : "bg-highlight text-primary-on"
-              }`}
+              aria-hidden
+              className="absolute left-2 top-2 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/90 text-primary-on"
             >
-              {reservation.label}
+              <ExternalIcon className="h-3.5 w-3.5" />
             </span>
-          </>
-        )}
-        {hasLink && (
-          <span aria-hidden className="absolute left-2 top-2 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/90 text-primary-on">
-            <ExternalIcon className="h-3.5 w-3.5" />
-          </span>
-        )}
-      </Open>
+          )}
+        </>,
+        { "aria-label": opens ? (openLabel ?? `Ver ${name}`) : undefined },
+      )}
       {corner}
       <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5">
-        <Open {...openProps} tabIndex={onOpen ? -1 : undefined} className="flex flex-1 flex-col gap-0.5 text-left">
-          <h3 className={`line-clamp-2 break-words text-[14px] font-bold leading-[19px] ${other ? "text-ink-soft" : ""}`}>{name}</h3>
-          {description && <p className="line-clamp-2 break-words text-[12px] leading-4 text-ink-soft">{description}</p>}
-        </Open>
+        {open(
+          "flex flex-1 flex-col gap-0.5 text-left",
+          <>
+            <h3 className={`line-clamp-2 break-words text-[14px] font-bold leading-[19px] ${other ? "text-ink-soft" : ""}`}>{name}</h3>
+            {description && <p className="line-clamp-2 break-words text-[12px] leading-4 text-ink-soft">{description}</p>}
+          </>,
+          { tabIndex: opens ? -1 : undefined },
+        )}
         {children}
       </div>
     </li>
