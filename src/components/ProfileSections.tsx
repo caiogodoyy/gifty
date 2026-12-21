@@ -9,9 +9,9 @@ import { ProfileForm } from "./ProfileForm";
 import { ChevronRight, LockIcon, PencilIcon, RulerIcon } from "./Icons";
 
 /** Botão "Editar Perfil": popup com os dados da conta; avatar e senha abrem em popups próprios. */
-type Account = { name: string; email: string; birthDate: string | null; emoji: string | null };
+type Account = { name: string; email: string; birthDate: string | null; notes: string | null; emoji: string | null };
 
-export function EditProfileButton({ name, email, birthDate, emoji }: Account) {
+export function EditProfileButton({ name, email, birthDate, notes, emoji }: Account) {
   const [view, setView] = useState<"profile" | "avatar" | "password" | null>(null);
   const close = useCallback(() => setView(null), []);
   const back = useCallback(() => setView("profile"), []);
@@ -28,7 +28,7 @@ export function EditProfileButton({ name, email, birthDate, emoji }: Account) {
               <PencilIcon className="h-4 w-4" />
             </span>
           </button>
-          <AccountForm name={name} email={email} birthDate={birthDate} />
+          <AccountForm name={name} email={email} birthDate={birthDate} notes={notes} />
           <div className="border-t border-outline pt-3">
             <button type="button" onClick={() => setView("password")} className="flex min-h-11 w-full items-center gap-2 rounded-md border border-outline bg-surface px-3 text-label-md">
               <LockIcon className="h-[18px] w-[18px] text-ink-soft" />
@@ -52,7 +52,7 @@ export function EditProfileButton({ name, email, birthDate, emoji }: Account) {
   );
 }
 
-type Sizes = { shirtSize: string | null; pantsSize: string | null; shoeSize: string | null; notes: string | null };
+type Sizes = { shirtSize: string | null; pantsSize: string | null; shoeSize: string | null };
 
 /** Linha "Meus Tamanhos": abre popup com o formulário; fecha ao salvar. */
 export function MeasuresRow({ profile }: { profile: Sizes }) {
