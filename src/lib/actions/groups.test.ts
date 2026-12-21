@@ -12,6 +12,7 @@ import {
   leaveGroup,
   regenerateCode,
   removeMember,
+  setGroupAppearance,
 } from "./groups";
 
 const OWNER_ONLY = "Apenas o criador";
@@ -92,6 +93,13 @@ describe("ações do criador", () => {
     expect(pairs.map((p) => p.receiverId).sort()).toEqual(["ana", "bia", "dono"]);
     expect(pairs.every((p) => p.giverId !== p.receiverId)).toBe(true);
     await endSecretSantaAction("familia", undefined);
+    expect(await draws()).toHaveLength(0);
+  });
+
+  it("não sorteia com menos de 3 pessoas", async () => {
+    await loginAs("dono");
+    await removeMember("familia", "bia");
+    expect((await drawSecretSantaAction("familia", undefined))?.error).toContain("pelo menos 3");
     expect(await draws()).toHaveLength(0);
   });
 
@@ -180,5 +188,29 @@ describe("reservas e grupos em comum", () => {
     await loginAs("dono");
     await expect(deleteGroup("familia")).rejects.toThrow("REDIRECT:/groups");
     expect(await reservas()).toEqual([]);
+  });
+});
+
+describe("aparência do card do grupo", () => {
+  const saved = async () => (await db.select().from(groups).where(eq(groups.id, "familia")))[0].appearance;
+
+  it("o criador escolhe cor ou imagem para todos e pode voltar ao padrão", async () => {
+    await loginAs("dono");
+    await setGroupAppearance("familia", "cor:azul");
+    expect(await saved()).toBe("cor:azul");
+    await setGroupAppearance("familia", "capa:natal");
+    expect(await saved()).toBe("capa:natal");
+    await setGroupAppearance("familia", null);
+    expect(await saved()).toBeNull();
+  });
+
+  it("recusa membro comum, quem é de fora e valores fora da lista", async () => {
+    for (const id of ["ana", "nova"]) {
+      await loginAs(id);
+      await expect(setGroupAppearance("familia", "cor:azul")).rejects.toThrow("criador");
+    }
+    await loginAs("dono");
+    await expect(setGroupAppearance("familia", "cor:#000")).rejects.toThrow("inválida");
+    expect(await saved()).toBeNull();
   });
 });

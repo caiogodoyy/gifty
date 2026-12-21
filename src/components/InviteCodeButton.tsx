@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { ConfirmButton } from "./ConfirmButton";
 import { CopyButton } from "./CopyButton";
 import { Modal } from "./Modal";
-import { RefreshIcon, ShareIcon } from "./Icons";
+import { RefreshIcon, ShareIcon, UserPlusIcon } from "./Icons";
 
 type Props = {
   code: string;
@@ -13,41 +13,47 @@ type Props = {
   regenerate: () => Promise<void>;
 };
 
-/** Botão redondo ao lado do amigo secreto: abre o popup com o código de convite. */
+/** Botão redondo "Convidar" ao lado do nome do grupo: abre a folha com o código de convite. */
 export function InviteCodeButton({ code, groupName, regenerate }: Props) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+
+  async function share() {
+    const text = `Entre no grupo ${groupName} no Gifty com o código ${code}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Convite para o Gifty", text, url: location.origin });
+      else await navigator.clipboard.writeText(`${text}: ${location.origin}`);
+    } catch {
+      // compartilhamento cancelado ou sem permissão: o código continua na tela
+    }
+  }
+
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} title="Código de convite" aria-label="Código de convite" className="btn-round">
-        <ShareIcon className="h-5 w-5" />
+      <button type="button" onClick={() => setOpen(true)} title="Convidar" aria-label="Convidar para o grupo" className="btn-round">
+        <UserPlusIcon className="h-5 w-5" />
       </button>
 
       {open && (
-        <Modal
-          title="Código de convite"
-          titleIcon={
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline bg-highlight text-primary">
-              <ShareIcon className="h-5 w-5" />
-            </span>
-          }
-          onClose={close}
-        >
-          <p className="break-words text-body-md text-ink-soft">
-            Compartilhe este código para convidar pessoas para o grupo {groupName}.
+        <Modal variant="sheet" title="Convidar para o grupo" onClose={close}>
+          <p className="break-words text-body-md text-ink-soft">Compartilhe este código para convidar pessoas para o grupo {groupName}.</p>
+          <p className="select-all rounded-lg border border-outline bg-surface-card py-5 text-center text-[32px] font-bold tabular-nums tracking-[0.15em]">
+            {code}
           </p>
-          <div className="flex items-center justify-between gap-3 rounded-md border border-outline bg-surface p-2 pl-4">
-            <p className="min-w-0 select-all break-all text-headline-md tabular-nums tracking-wider">{code}</p>
-            <CopyButton text={code} className="btn" />
+          <div className="grid grid-cols-2 gap-2">
+            <CopyButton text={code} className="btn-secondary" />
+            <button type="button" onClick={share} className="btn btn-sm">
+              <ShareIcon className="h-[18px] w-[18px]" /> Compartilhar
+            </button>
           </div>
-          <form action={regenerate}>
+          <form action={regenerate} className="flex justify-center">
             <ConfirmButton
-              title="Regerar código?"
+              title="Gerar outro código?"
               message="O código atual deixa de funcionar."
-              confirmLabel="Regerar código"
-              className="inline-flex min-h-11 items-center gap-1 rounded-sm pr-2 text-label-md text-ink-soft"
+              confirmLabel="Gerar outro código"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-label-md text-ink-soft"
             >
-              <RefreshIcon className="h-[18px] w-[18px]" /> Regerar código
+              <RefreshIcon className="h-[18px] w-[18px]" /> Gerar outro código
             </ConfirmButton>
           </form>
         </Modal>

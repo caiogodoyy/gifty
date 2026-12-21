@@ -1,3 +1,6 @@
+/** Com menos de 3 pessoas o sorteio não tem segredo (com 2, cada um sabe quem tirou o outro). */
+export const MIN_DRAW = 3;
+
 /**
  * Sorteio de amigo secreto: embaralha os participantes (Fisher-Yates com
  * crypto.getRandomValues) e cada um presenteia o próximo do ciclo, o último

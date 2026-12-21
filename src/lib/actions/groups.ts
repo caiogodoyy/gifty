@@ -6,9 +6,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { groupMembers, groups, MAX_GROUPS, secretSanta, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { drawSecretSanta } from "@/lib/secretSanta";
+import { drawSecretSanta, MIN_DRAW } from "@/lib/secretSanta";
 import { groupIdsOf, pruneOrphanReservations } from "@/lib/access";
 import { makeCode } from "@/lib/inviteCode";
+import { isValidAppearance } from "@/lib/appearance";
 import type { FormState } from "./auth";
 
 const LIMIT_ERROR = `Você já participa de ${MAX_GROUPS} grupos. Saia de um para entrar em outro.`;
@@ -117,7 +118,7 @@ export async function drawSecretSantaAction(groupId: string, _: FormState): Prom
     .select({ id: groupMembers.userId })
     .from(groupMembers)
     .where(eq(groupMembers.groupId, group.id));
-  if (members.length < 1) return { error: "O grupo não tem membros." };
+  if (members.length < MIN_DRAW) return { error: `O sorteio precisa de pelo menos ${MIN_DRAW} pessoas.` };
 
   const pairs = drawSecretSanta(members);
   await db.batch([
@@ -135,4 +136,12 @@ export async function endSecretSantaAction(groupId: string, _: FormState): Promi
   await db.delete(secretSanta).where(eq(secretSanta.groupId, groupId));
   revalidatePath(`/groups/${groupId}`);
   return { ok: "Sorteio encerrado." };
+}
+
+/** Aparência do card do grupo: só o criador escolhe, e todos os membros veem. `value` null volta ao padrão. */
+export async function setGroupAppearance(groupId: string, value: string | null) {
+  await requireOwner(groupId);
+  if (value !== null && !isValidAppearance(value)) throw new Error("Aparência inválida.");
+  await db.update(groups).set({ appearance: value }).where(eq(groups.id, groupId));
+  revalidatePath("/groups");
 }

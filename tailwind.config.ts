@@ -15,7 +15,7 @@ export default {
         outline: { DEFAULT: "#e6e2dc", strong: "#dbc1b9" },
         error: { DEFAULT: "#ba1a1a", container: "#ffdad6", on: "#410002" },
       },
-      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "20px" },
+      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "20px", "2xl": "24px" },
       fontSize: {
         "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.4px", fontWeight: "700" }],
         "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.3px", fontWeight: "700" }],
@@ -32,6 +32,9 @@ export default {
         button: "0 4px 14px -2px rgba(191,98,68,0.35)",
         soft: "0 4px 14px -2px rgba(74,44,34,0.08)",
         modal: "0 12px 32px -4px rgba(74,44,34,0.22)",
+        nav: "0 12px 28px -8px rgba(74,44,34,0.5)",
+        floating: "0 8px 20px -6px rgba(191,98,68,0.6)",
+        group: "0 8px 24px -8px rgba(74,44,34,0.2)",
       },
     },
   },

@@ -13,7 +13,7 @@ export function ImageField({ initial, onChange }: { initial?: string | null; onC
   return (
     <div className="space-y-1">
       <div className="flex items-end gap-3">
-        <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-outline bg-surface-high text-ink-soft">
+        <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-outline bg-surface-high text-ink-soft">
           {safeUrl && !broken ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={safeUrl} alt="Prévia da imagem do desejo" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover" />
@@ -22,11 +22,11 @@ export function ImageField({ initial, onChange }: { initial?: string | null; onC
           )}
         </div>
         <label className="field min-w-0 flex-1">
-          <span className="field-label">URL da imagem</span>
+          <span className="field-label">Endereço da Imagem</span>
           <input
             className="input"
             name="image"
-            placeholder="https://..."
+            placeholder="https://loja.com.br/foto.jpg"
             value={value}
             onChange={(e) => {
               const v = e.target.value.trim();

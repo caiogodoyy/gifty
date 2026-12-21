@@ -22,27 +22,3 @@ export function Avatar({ name, emoji, size = 44, className = "" }: { name: strin
     </span>
   );
 }
-
-/** Pilha de avatares sobrepostos, com "+N" quando passa do limite. */
-export function AvatarStack({ people, max = 4, size = 32 }: { people: { name: string; emoji: string | null }[]; max?: number; size?: number }) {
-  const shown = people.slice(0, max);
-  const extra = people.length - shown.length;
-  return (
-    <div className="flex shrink-0 items-center">
-      {shown.map((n, i) => (
-        // o contorno branco fica em um invólucro para não disputar com o do avatar
-        <span key={i} className={`inline-flex rounded-full ring-2 ring-surface-card ${i > 0 ? "-ml-2" : ""}`}>
-          <Avatar name={n.name} emoji={n.emoji} size={size} />
-        </span>
-      ))}
-      {extra > 0 && (
-        <span
-          className="-ml-2 inline-flex items-center justify-center rounded-full bg-surface-high text-label-sm ring-2 ring-surface-card"
-          style={{ width: size, height: size }}
-        >
-          +{extra}
-        </span>
-      )}
-    </div>
-  );
-}

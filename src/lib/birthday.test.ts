@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { birthDateValid, daysUntilBirthday, today } from "./birthday";
+import { birthDateValid, birthdayLabel, daysUntilBirthday, today } from "./birthday";
 
 describe("aniversário", () => {
   it("usa o dia do Brasil, não o do servidor em UTC", () => {
@@ -23,5 +23,12 @@ describe("aniversário", () => {
   it("comemora 29/02 em 01/03 nos anos comuns", () => {
     expect(daysUntilBirthday("2000-02-29", "2027-03-01")).toBe(0);
     expect(daysUntilBirthday("2000-02-29", "2028-02-29")).toBe(0);
+  });
+});
+
+describe("birthdayLabel", () => {
+  it("mostra dia e mês abreviado, sem o ano", () => {
+    expect(birthdayLabel("1990-12-23")).toBe("23 de dez");
+    expect(birthdayLabel("2001-01-05")).toBe("5 de jan");
   });
 });
