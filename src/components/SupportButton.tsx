@@ -8,7 +8,7 @@ import { MailReadIcon } from "./Icons";
 import { useRequiredFields } from "./useRequiredFields";
 import { sendSupportMessage } from "@/lib/actions/support";
 
-function SupportForm({ onClose }: { onClose: () => void }) {
+function SupportForm() {
   const [state, action] = useActionState(sendSupportMessage, {});
   // controlados: o React 19 limpa o formulário após o envio, e o texto precisa sobreviver a um erro
   const [subject, setSubject] = useState("");
@@ -17,10 +17,7 @@ function SupportForm({ onClose }: { onClose: () => void }) {
 
   if (state?.ok) {
     return (
-      <div className="flex flex-col gap-3">
-        <p role="status" className="alert-success">{state.ok}</p>
-        <button type="button" onClick={onClose} className="btn w-full">Fechar</button>
-      </div>
+      <p role="status" className="alert-success">{state.ok}</p>
     );
   }
   return (
@@ -51,7 +48,7 @@ export function SupportButton() {
       </button>
       {open && (
         <Modal title="Enviar mensagem" onClose={close}>
-          <SupportForm onClose={close} />
+          <SupportForm />
         </Modal>
       )}
     </>

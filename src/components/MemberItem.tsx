@@ -41,7 +41,7 @@ export function MemberItem({ item, reservedByName, reservedOtherGroup = false, r
   const reserved = res.byName !== null || res.otherGroup || res.byMe;
   const hasFooter = !!item.url || !reserved || res.byMe;
   return (
-    <li className={`card flex flex-col gap-3 ${reserved ? "border border-outline !bg-highlight" : ""}`}>
+    <li id={`item-${item.id}`} className={`card flex scroll-mt-32 flex-col gap-3 ${reserved ? "border border-outline !bg-highlight" : ""}`}>
       <div className="flex items-start gap-3">
         <ItemThumb src={item.imageUrl} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">

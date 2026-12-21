@@ -41,19 +41,16 @@ export function ConfirmButton({
           }
         >
           <p className="text-body-md text-ink-soft">{message}</p>
-          <div className="grid w-full grid-cols-2 gap-2 pt-1">
-            <button type="button" onClick={close} className="btn-secondary btn-sm">Cancelar</button>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={() => {
-                close();
-                ref.current?.form?.requestSubmit();
-              }}
-            >
-              {confirmLabel}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn-danger w-full"
+            onClick={() => {
+              close();
+              ref.current?.form?.requestSubmit();
+            }}
+          >
+            {confirmLabel}
+          </button>
         </Modal>
       )}
     </>
