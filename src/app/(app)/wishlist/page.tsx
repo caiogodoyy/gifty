@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { items } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { AddItemButton, EditableItem } from "@/components/WishlistEditor";
-import { SizeChips } from "@/components/SizeChips";
+import { SizeTags } from "@/components/SizeTags";
 import { EyeOffIcon, GiftIcon } from "@/components/Icons";
 
 export default async function WishlistPage() {
@@ -13,7 +13,7 @@ export default async function WishlistPage() {
   return (
     <>
       <h1 className="page-title">Minha Lista</h1>
-      <SizeChips shirt={user.shirtSize} pants={user.pantsSize} shoe={user.shoeSize} />
+      <SizeTags shirt={user.shirtSize} pants={user.pantsSize} shoe={user.shoeSize} />
       <div className="alert-success !rounded-lg">
         <EyeOffIcon className="h-5 w-5 shrink-0" />
         <p>Seus grupos veem esta lista. Reservas continuam secretas para você.</p>

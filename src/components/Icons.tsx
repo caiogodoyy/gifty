@@ -1,11 +1,11 @@
-type P = { className?: string };
+type P = { className?: string; style?: React.CSSProperties };
 const base = {
   width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
   strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
 };
 
 const icon = (children: React.ReactNode) => {
-  const Icon = ({ className }: P) => <svg {...base} className={className}>{children}</svg>;
+  const Icon = ({ className, style }: P) => <svg {...base} className={className} style={style}>{children}</svg>;
   return Icon;
 };
 

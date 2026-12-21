@@ -1,14 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "./Avatar";
 
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-
-/** "23 de dez" a partir de "AAAA-MM-DD" (o ano nunca aparece para os outros membros). */
-export function birthdayLabel(birthDate: string) {
-  const [, m, d] = birthDate.split("-").map(Number);
-  return `${d} de ${MONTHS[m - 1]}`;
-}
-
 const CONFETTI =
   "radial-gradient(circle at 12% 22%,#f2c96b 0 3px,transparent 3.5px),radial-gradient(circle at 86% 18%,#d97757 0 3px,transparent 3.5px)," +
   "radial-gradient(circle at 78% 70%,#7d9a76 0 2.5px,transparent 3px),radial-gradient(circle at 20% 82%,#3d5a80 0 2.5px,transparent 3px)," +

@@ -28,3 +28,11 @@ export function daysUntilBirthday(birthDate: string, todayDate = today()) {
   if (next < start) next = Date.UTC(year + 1, birthMonth - 1, birthDay);
   return Math.round((next - start) / 86_400_000);
 }
+
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "23 de dez" a partir de "AAAA-MM-DD": o ano nunca aparece para os outros membros. */
+export function birthdayLabel(birthDate: string) {
+  const [, month, day] = birthDate.split("-").map(Number);
+  return `${day} de ${MONTHS[month - 1]}`;
+}

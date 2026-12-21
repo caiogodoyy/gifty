@@ -8,9 +8,9 @@ import { SecretSantaForm } from "@/components/SecretSantaForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageBack } from "@/components/PageBack";
 import { InviteCodeButton } from "@/components/InviteCodeButton";
-import { BirthdayCard, birthdayLabel } from "@/components/BirthdayCard";
+import { BirthdayCard } from "@/components/BirthdayCard";
 import { MembersSection } from "@/components/MembersSection";
-import { daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
+import { birthdayLabel, daysUntilBirthday, REMINDER_DAYS } from "@/lib/birthday";
 
 export default async function GroupPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;

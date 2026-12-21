@@ -32,7 +32,7 @@ export function WishImage({ src, size = 30 }: { src: string | null; size?: numbe
   if (src && /^https?:\/\//i.test(src))
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />;
-  return <GiftIcon className="text-ink-soft" />;
+  return <GiftIcon className="text-ink-soft" style={{ width: size, height: size }} />;
 }
 
 type Props = {
