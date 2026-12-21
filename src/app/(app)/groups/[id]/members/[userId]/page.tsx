@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { groupMembers, groups, items, reservations, users } from "@/db/schema";
+import { groupMembers, groups, items, reservations, secretSanta, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { Avatar } from "@/components/Avatar";
 import { PageBack } from "@/components/PageBack";
@@ -29,6 +29,10 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
     .limit(1);
   const [group] = await db.select().from(groups).where(eq(groups.id, params.id)).limit(1);
   if (!member || !group) notFound();
+
+  // com amigo secreto ativo no grupo, reservas de outros aparecem só como "Reservado"
+  const [draw] = await db.select({ giverId: secretSanta.giverId }).from(secretSanta).where(eq(secretSanta.groupId, group.id)).limit(1);
+  const hideReserver = !!draw;
 
   const list = await db
     .select({
@@ -75,8 +79,8 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
                 // só campos visíveis: MemberItem é cliente e tudo que entra aqui vai para o navegador
                 item={{ id: i.id, name: i.name, description: i.description, url: i.url, imageUrl: i.imageUrl }}
                 // nome só de quem está neste grupo; reserva feita por outro grupo nunca expõe o nome
-                reservedByName={i.reservedBy && ids.has(i.reservedBy) ? i.reserverName ?? "alguém" : null}
-                reservedOtherGroup={!!i.reservedBy && !ids.has(i.reservedBy)}
+                reservedByName={!hideReserver && i.reservedBy && ids.has(i.reservedBy) ? i.reserverName ?? "alguém" : null}
+                reservedOtherGroup={!!i.reservedBy && i.reservedBy !== viewer.id && (hideReserver || !ids.has(i.reservedBy))}
                 reservedByMe={i.reservedBy === viewer.id}
               />
             ))}
