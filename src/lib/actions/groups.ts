@@ -7,14 +7,11 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { groupMembers, groups, MAX_GROUPS, secretSanta, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { drawSecretSanta } from "@/lib/secretSanta";
+import { drawSecretSanta, MIN_DRAW } from "@/lib/secretSanta";
 import { groupIdsOf, pruneOrphanReservations } from "@/lib/access";
 import { makeCode } from "@/lib/inviteCode";
 import { APPEARANCE_COOKIE, APPEARANCE_MAX_AGE, isValidAppearance, parseAppearance } from "@/lib/appearance";
 import type { FormState } from "./auth";
-
-/** Com menos de 3 pessoas o sorteio não tem segredo (com 2, cada um sabe quem tirou o outro). */
-const MIN_DRAW = 3;
 
 const LIMIT_ERROR = `Você já participa de ${MAX_GROUPS} grupos. Saia de um para entrar em outro.`;
 

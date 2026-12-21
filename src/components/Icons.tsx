@@ -37,3 +37,6 @@ export const LinkOffIcon = icon(<path d="M9 17H7A5 5 0 0 1 7 7M15 7h2a5 5 0 0 1 
 export const ShareIcon = icon(<path d="M14 5l7 7-7 7v-4c-5.500 0-8.500 1.500-11 4 .500-6 4-9.500 11-10V5Z" />);
 export const CakeIcon = icon(<path d="M4 20h16M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15.500c2.300 1.700 4.700 1.700 7 0 2.300 1.700 4.700 1.700 7 0M12 11V8M12 4.500v.500" />);
 export const PartyIcon = icon(<path d="M3.500 20.500 8 9l7 7-11.500 4.500ZM13 8c0-2 1-3.500 3-4M15.500 11.500c1.500-1.500 3.500-2 5.500-1M17.500 6.500h.01M20.500 15h.01M10 4h.01" />);
+export const PaletteIcon = icon(<><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3Z" /><circle cx="7.5" cy="11.5" r="1.2" /><circle cx="10" cy="7.5" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></>);
+export const UserPlusIcon = icon(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6" /></>);
+export const LoginIcon = icon(<path d="M10 17l5-5-5-5M15 12H3M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />);
