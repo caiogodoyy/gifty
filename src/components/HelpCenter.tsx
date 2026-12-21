@@ -37,7 +37,7 @@ const FAQ: { topic: Topic; q: string; a: string }[] = [
   { topic: "desejos", q: "Ganhei um presente. O que faço na minha lista?", a: "Em Minha Lista, toque no botão de check do item e confirme que recebeu. O item sai da lista e a reserva, se existia, é apagada sem que você veja quem era. Não há histórico de presentes recebidos." },
 
   // Amigo Secreto
-  { topic: "amigo-secreto", q: "Como funciona o amigo secreto?", a: "O criador do grupo toca no botão de amigo secreto e em Sortear. Cada membro abre o mesmo botão e vê apenas quem tirou. Todo mundo presenteia uma pessoa e é presenteado por outra." },
+  { topic: "amigo-secreto", q: "Como funciona o amigo secreto?", a: "O criador do grupo toca no botão de amigo secreto e em Sortear. Cada membro abre o mesmo botão e vê apenas quem tirou. Todo mundo presenteia uma pessoa e é presenteado por outra. O sorteio precisa de pelo menos 3 pessoas no grupo." },
   { topic: "amigo-secreto", q: "Quem vê os pares do sorteio?", a: "Ninguém vê os pares dos outros, nem mesmo o criador do grupo. Cada pessoa vê somente a própria pessoa sorteada." },
   { topic: "amigo-secreto", q: "O sorteio do meu grupo sumiu. Por quê?", a: "Quando alguém entra, sai ou é removido do grupo, o sorteio é apagado, porque os pares deixam de valer. O criador precisa sortear de novo." },
   { topic: "amigo-secreto", q: "Como refaço ou encerro o sorteio?", a: "Só o criador pode. Para refazer, ele sorteia de novo no mesmo botão, e os pares anteriores são substituídos. Para encerrar, ele toca em Encerrar sorteio e os pares deixam de aparecer para todos." },

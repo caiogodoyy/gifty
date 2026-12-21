@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { groupMembers, groups, items, MAX_GROUPS, reservations, secretSanta } from "@/db/schema";
@@ -12,7 +13,9 @@ import {
   leaveGroup,
   regenerateCode,
   removeMember,
+  setGroupAppearance,
 } from "./groups";
+import { APPEARANCE_COOKIE, parseAppearance } from "@/lib/appearance";
 
 const OWNER_ONLY = "Apenas o criador";
 const draws = () => db.select().from(secretSanta);
@@ -92,6 +95,13 @@ describe("ações do criador", () => {
     expect(pairs.map((p) => p.receiverId).sort()).toEqual(["ana", "bia", "dono"]);
     expect(pairs.every((p) => p.giverId !== p.receiverId)).toBe(true);
     await endSecretSantaAction("familia", undefined);
+    expect(await draws()).toHaveLength(0);
+  });
+
+  it("não sorteia com menos de 3 pessoas", async () => {
+    await loginAs("dono");
+    await removeMember("familia", "bia");
+    expect((await drawSecretSantaAction("familia", undefined))?.error).toContain("pelo menos 3");
     expect(await draws()).toHaveLength(0);
   });
 
@@ -180,5 +190,36 @@ describe("reservas e grupos em comum", () => {
     await loginAs("dono");
     await expect(deleteGroup("familia")).rejects.toThrow("REDIRECT:/groups");
     expect(await reservas()).toEqual([]);
+  });
+});
+
+describe("aparência do card do grupo", () => {
+  const saved = async () => parseAppearance((await cookies()).get(APPEARANCE_COOKIE)?.value);
+
+  beforeEach(async () => (await cookies()).delete(APPEARANCE_COOKIE));
+
+  it("membro escolhe cor ou imagem e pode voltar ao padrão", async () => {
+    await loginAs("ana");
+    await setGroupAppearance("familia", "cor:azul");
+    expect(await saved()).toEqual({ familia: "cor:azul" });
+    await setGroupAppearance("familia", "capa:natal");
+    expect(await saved()).toEqual({ familia: "capa:natal" });
+    await setGroupAppearance("familia", null);
+    expect(await saved()).toEqual({});
+  });
+
+  it("recusa quem não é membro e valores fora da lista", async () => {
+    await loginAs("nova");
+    await expect(setGroupAppearance("familia", "cor:azul")).rejects.toThrow("não participa");
+    await loginAs("ana");
+    await expect(setGroupAppearance("familia", "cor:#000")).rejects.toThrow("inválida");
+    expect(await saved()).toEqual({});
+  });
+
+  it("tira do cookie grupos de que a pessoa já não participa", async () => {
+    (await cookies()).set(APPEARANCE_COOKIE, JSON.stringify({ antigo: "cor:verde" }));
+    await loginAs("ana");
+    await setGroupAppearance("familia", "cor:azul");
+    expect(await saved()).toEqual({ familia: "cor:azul" });
   });
 });
