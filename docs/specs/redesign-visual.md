@@ -83,7 +83,7 @@ O header com logo e avatar continua em todas as telas. Não há capas de fundo n
 - Ao lado do nome, só dois botões redondos:
   - **Convidar**, só para o criador. Abre uma folha com o código grande, **Copiar**, **Compartilhar** (`navigator.share`, ou copiar quando não houver), **Gerar outro código** e o aviso sobre o sorteio.
   - **Amigo secreto** (ícone de presente):
-    - **com sorteio:** tem um ponto de destaque e abre um **popup central** com confetes caindo: "Amigo secreto · Grupo", avatar, "Você tirou", o nome, "Guarde segredo", **Ver a lista de Nome** e, para o criador, "Encerrar sorteio" (com confirmação). Fecha pelo X. Substitui o popup atual do `SecretSantaForm`, sem caixa para abrir;
+    - **com sorteio:** tem um ponto de destaque e abre um **popup central** com confetes caindo: título "Seu amigo secreto é...", um presente que treme, abre e revela o nome (sem avatar), **Ver a lista de Nome** e, para o criador, "Encerrar sorteio" (com confirmação). Fecha pelo X. Fica em `SecretSantaReveal`, sem caixa para abrir;
     - **sem sorteio, para o criador:** folha com a explicação e **Sortear**, desativado com menos de 3 pessoas;
     - **sem sorteio, para o membro:** o botão não aparece.
 - Aniversários da semana em `BirthdayCard` empilhados.

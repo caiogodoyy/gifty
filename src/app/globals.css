@@ -60,6 +60,30 @@
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50% { transform: translateY(-8px) rotate(4deg); }
 }
+/* revelação do amigo secreto: o presente treme (até 1s), abre e o nome aparece */
+@layer components {
+  .reveal-box { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: reveal-box 1.4s ease-in forwards; pointer-events: none; }
+  .reveal-lid { transform-box: fill-box; transform-origin: center; animation: reveal-lid 0.45s 1s cubic-bezier(.3,.7,.4,1) forwards; }
+  .reveal-name { animation: reveal-name 0.7s 1.15s cubic-bezier(.2,.9,.3,1.35) both; }
+  .reveal-after { animation: reveal-after 0.4s 1.6s ease-out both; }
+  .reveal-rays { position: absolute; left: 50%; top: 50%; width: 480px; height: 480px; margin: -240px; border-radius: 9999px; background: repeating-conic-gradient(rgba(242,201,107,.28) 0 10deg, transparent 10deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent); mask-image: radial-gradient(closest-side, #000 20%, transparent); animation: reveal-after 0.6s 1.1s both, reveal-spin 24s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-name, .reveal-after, .reveal-rays { animation: none; }
+    .reveal-box { display: none; }
+  }
+}
+@keyframes reveal-box {
+  0%, 12% { transform: rotate(0); }
+  20%, 36%, 52% { transform: rotate(-8deg); }
+  28%, 44%, 60% { transform: rotate(8deg); }
+  68% { transform: rotate(0) scale(1.1); opacity: 1; }
+  100% { transform: translateY(40px) scale(0.8); opacity: 0; visibility: hidden; }
+}
+@keyframes reveal-lid { to { transform: translate(34px, -60px) rotate(38deg); } }
+@keyframes reveal-name { from { opacity: 0; transform: translateY(36px) scale(0.3); filter: blur(8px); } }
+@keyframes reveal-after { from { opacity: 0; visibility: hidden; } }
+@keyframes reveal-spin { to { transform: rotate(360deg); } }
+
 /* popups e folhas */
 @layer utilities {
   .animate-fade-in { animation: fade-in 0.2s both; }

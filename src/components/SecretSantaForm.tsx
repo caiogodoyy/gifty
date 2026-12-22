@@ -1,32 +1,28 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useCallback, useState } from "react";
-import { ConfirmButton } from "./ConfirmButton";
 import { SubmitButton } from "./SubmitButton";
 import { Modal } from "./Modal";
 import { ErrorAlert } from "./Alerts";
-import { Avatar } from "./Avatar";
-import { Confetti } from "./Confetti";
+import { SecretSantaReveal, type Receiver } from "./SecretSantaReveal";
 import { GiftIcon } from "./Icons";
 import { drawSecretSantaAction, endSecretSantaAction } from "@/lib/actions/groups";
 import { MIN_DRAW } from "@/lib/secretSanta";
 
 type Props = {
   groupId: string;
-  groupName: string;
   isOwner: boolean;
   memberCount: number;
   /** Quem o usuário logado tirou (só a própria linha do sorteio); null se não houve sorteio. */
-  receiver: { id: string; name: string; emoji: string | null } | null;
+  receiver: Receiver | null;
 };
 
 /**
  * Botão de presente ao lado do nome do grupo.
- * Com sorteio: popup central com confete e o nome sorteado. Sem sorteio: folha para o criador sortear
+ * Com sorteio: popup com quem foi sorteado (`SecretSantaReveal`). Sem sorteio: folha para o criador sortear
  * (o membro não vê o botão).
  */
-export function SecretSantaForm({ groupId, groupName, isOwner, memberCount, receiver }: Props) {
+export function SecretSantaForm({ groupId, isOwner, memberCount, receiver }: Props) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [drawState, drawAction] = useActionState(drawSecretSantaAction.bind(null, groupId), undefined);
@@ -34,7 +30,6 @@ export function SecretSantaForm({ groupId, groupName, isOwner, memberCount, rece
 
   if (!receiver && !isOwner) return null;
   const error = drawState?.error ?? endState?.error;
-  const first = receiver?.name.trim().split(/\s+/)[0];
 
   return (
     <>
@@ -50,38 +45,13 @@ export function SecretSantaForm({ groupId, groupName, isOwner, memberCount, rece
       </button>
 
       {open && receiver && (
-        <Modal
-          title={receiver.name}
+        <SecretSantaReveal
+          groupId={groupId}
+          receiver={receiver}
+          endAction={isOwner ? endAction : undefined}
+          error={error}
           onClose={close}
-          centered
-          className="pop-in"
-          icon={
-            <div className="flex flex-col items-center gap-3">
-              <p className="text-[12px] font-bold uppercase tracking-[1px] text-primary">Amigo secreto · {groupName}</p>
-              <Avatar name={receiver.name} emoji={receiver.emoji} size={84} />
-              <p className="-mb-3 text-body-md text-ink-soft">Você tirou</p>
-            </div>
-          }
-        >
-          <Confetti count={30} />
-          <span className="badge">Guarde segredo</span>
-          {error && <ErrorAlert>{error}</ErrorAlert>}
-          <Link href={`/groups/${groupId}/members/${receiver.id}`} className="btn w-full">
-            Ver a lista de {first}
-          </Link>
-          {isOwner && (
-            <form action={endAction} className="-mt-2">
-              <ConfirmButton
-                title="Encerrar sorteio?"
-                message="Os pares são apagados e o amigo secreto deixa de aparecer para os membros."
-                confirmLabel="Encerrar sorteio"
-                className="btn-link !text-ink-soft"
-              >
-                Encerrar sorteio
-              </ConfirmButton>
-            </form>
-          )}
-        </Modal>
+        />
       )}
 
       {open && !receiver && (

@@ -55,7 +55,7 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
 
   // só a linha do próprio usuário é consultada: ninguém vê o sorteio dos outros
   const [receiver] = await db
-    .select({ id: users.id, name: users.name, emoji: users.avatarEmoji })
+    .select({ id: users.id, name: users.name })
     .from(secretSanta)
     .innerJoin(users, eq(users.id, secretSanta.receiverId))
     .where(and(eq(secretSanta.groupId, group.id), eq(secretSanta.giverId, user.id)))
@@ -79,7 +79,6 @@ export default async function GroupPage(props: { params: Promise<{ id: string }>
             )}
             <SecretSantaForm
               groupId={group.id}
-              groupName={group.name}
               isOwner={isOwner}
               memberCount={members.length}
               receiver={receiver ?? null}
