@@ -53,6 +53,7 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
       description: items.description,
       url: items.url,
       imageUrl: items.imageUrl,
+      priceCents: items.priceCents,
       reservedBy: reservations.reservedBy,
       reserverName: users.name,
     })
@@ -115,6 +116,7 @@ export default async function MemberPage(props: { params: Promise<{ id: string; 
           description: i.description,
           url: i.url,
           imageUrl: i.imageUrl,
+          priceCents: i.priceCents,
           reservation: visible(i.reservedBy, i.reserverName),
         }))}
       />

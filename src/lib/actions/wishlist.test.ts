@@ -44,6 +44,15 @@ describe("itens da lista", () => {
     expect(list[0]).toMatchObject({ url: null, imageUrl: null });
   });
 
+  it("salva o valor em centavos e limpa quando o campo fica vazio", async () => {
+    await loginAs("ana");
+    await addItem(form({ name: "Livro", price: "R$ 1.089,90" }));
+    const [item] = await allItems();
+    expect(item.priceCents).toBe(108990);
+    await updateItem(item.id, form({ name: "Livro", price: "" }));
+    expect((await allItems())[0].priceCents).toBeNull();
+  });
+
   it("só o dono edita ou apaga, e apagar remove a reserva", async () => {
     const id = await itemOfAna();
     await loginAs("bia");

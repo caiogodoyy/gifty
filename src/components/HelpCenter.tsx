@@ -26,7 +26,7 @@ const FAQ: { topic: Topic; q: string; a: string }[] = [
   { topic: "grupos", q: "Como funciona o lembrete de aniversário?", a: "No topo do grupo aparece um cartão para cada membro que faz aniversário nos próximos 7 dias, com a contagem regressiva e um atalho para a lista dele. Só o dia e o mês são usados: ninguém vê o ano de nascimento dos outros." },
 
   // Lista & Reservas
-  { topic: "desejos", q: "Como adiciono um desejo?", a: "Em Minha Lista, toque em + Novo desejo. Só o nome é obrigatório; descrição, link da loja e imagem são opcionais. A imagem é sempre um link: o Gifty não guarda fotos." },
+  { topic: "desejos", q: "Como adiciono um desejo?", a: "Em Minha Lista, toque em + Novo desejo. Só o nome é obrigatório; descrição, valor estimado, link da loja e imagem são opcionais. O valor ajuda quem presenteia a saber se está comprando caro ou barato. A imagem é sempre um link: o Gifty não guarda fotos." },
   { topic: "desejos", q: "Como edito ou removo um desejo?", a: "Em Minha Lista, toque no lápis do card. Na folha que abre você altera os dados ou escolhe Remover da lista." },
   { topic: "desejos", q: "Quem vê a minha lista?", a: "Os membros de todos os grupos em que você está, e só eles. A lista é uma só: o que você adiciona aparece em todos os seus grupos." },
   { topic: "desejos", q: "Como reservo um presente?", a: "Na tela do grupo, toque no membro para abrir a lista dele e toque em Reservar no item. O presente ganha uma faixa com laço, e o filtro Disponíveis ajuda a achar o que falta. Cada item só pode ser reservado por uma pessoa, em qualquer grupo, e você não pode reservar itens da sua própria lista." },

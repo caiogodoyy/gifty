@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { items, reservations } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { sharesGroup } from "@/lib/access";
+import { parsePrice } from "@/lib/price";
 import type { FormState } from "./auth";
 
 function parse(formData: FormData) {
@@ -31,7 +32,8 @@ function parse(formData: FormData) {
       imageUrl = null;
     }
   }
-  return { name, description, url, imageUrl };
+  const priceCents = parsePrice(String(formData.get("price") ?? ""));
+  return { name, description, url, imageUrl, priceCents };
 }
 
 export async function addItem(formData: FormData) {

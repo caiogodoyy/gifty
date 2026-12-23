@@ -16,6 +16,7 @@ export async function reservationsOf(userId: string) {
       description: items.description,
       url: items.url,
       imageUrl: items.imageUrl,
+      priceCents: items.priceCents,
       ownerId: users.id,
       ownerName: users.name,
     })

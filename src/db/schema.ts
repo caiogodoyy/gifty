@@ -44,6 +44,7 @@ export const items = sqliteTable("items", {
   url: text("url"),
   imageUrl: text("image_url"), // URL externa ou data URL (upload redimensionado no cliente)
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(now),
+  priceCents: integer("price_cents"), // valor estimado, opcional, em centavos
 });
 
 // Uma reserva por item (itemId é PK). Nunca consultada nas telas do dono do item.

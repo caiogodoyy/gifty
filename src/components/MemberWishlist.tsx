@@ -3,6 +3,7 @@
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { cancelReservation, reserveItem } from "@/lib/actions/wishlist";
 import { storeDomain } from "@/lib/url";
+import { formatPrice } from "@/lib/price";
 import { ErrorAlert } from "./Alerts";
 import { ExternalIcon } from "./Icons";
 import { Modal } from "./Modal";
@@ -17,6 +18,7 @@ export type MemberWish = {
   description: string | null;
   url: string | null;
   imageUrl: string | null;
+  priceCents: number | null;
   reservation: VisibleReservation;
 };
 
@@ -154,6 +156,7 @@ export function MemberWishlist({ ownerName, wishes }: { ownerName: string; wishe
               name={w.name}
               description={w.description}
               imageUrl={w.imageUrl}
+              priceCents={w.priceCents}
               storeUrl={storeDomain(w.url) ? w.url : null}
               reservation={w.reservation?.mine ? { tone: "mine", label: "Sua reserva" } : badgeOf(w.reservation)}
               animate={animateId === w.id && !!w.reservation?.mine}
@@ -188,6 +191,7 @@ function WishDetail({ wish, onClose, actions }: { wish: MemberWish; onClose: () 
         )}
       </div>
       {wish.description && <p className="select-text whitespace-pre-line break-words text-body-md text-ink-soft">{wish.description}</p>}
+      {wish.priceCents && <p className="text-title-md">Valor estimado: {formatPrice(wish.priceCents)}</p>}
       {domain && (
         <a href={wish.url!} target="_blank" rel="noopener noreferrer nofollow" className="btn-secondary w-full">
           <ExternalIcon className="h-[18px] w-[18px]" /> Ver na loja · {domain}

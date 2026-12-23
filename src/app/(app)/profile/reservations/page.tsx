@@ -31,6 +31,7 @@ export default async function MyReservationsPage() {
               name={i.name}
               description={i.description}
               imageUrl={i.imageUrl}
+              priceCents={i.priceCents}
               storeUrl={storeDomain(i.url) ? i.url : null}
               href={i.groupId ? `/groups/${i.groupId}/members/${i.ownerId}#item-${i.id}` : undefined}
               openLabel={`Ver ${i.name} na lista de ${i.ownerName}`}

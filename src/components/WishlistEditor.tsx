@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { addItem, deleteItem, updateItem } from "@/lib/actions/wishlist";
 import { storeDomain } from "@/lib/url";
+import { formatPrice, maskPrice } from "@/lib/price";
+import { HelpButton } from "./HelpButton";
 import { ConfirmButton } from "./ConfirmButton";
 import { SubmitButton } from "./SubmitButton";
 import { ImageField } from "./ImageField";
@@ -14,7 +16,7 @@ import { WishRow } from "./WishCard";
 import { useRequiredFields } from "./useRequiredFields";
 import { useHasChanges } from "./useHasChanges";
 
-type Item = { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null };
+type Item = { id: string; name: string; description: string | null; url: string | null; imageUrl: string | null; priceCents: number | null };
 
 const noData = (v: string | null | undefined) => (v?.startsWith("data:") ? "" : v ?? "");
 
@@ -25,10 +27,13 @@ function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: For
   const [description, setDescription] = useState(item?.description ?? "");
   const [url, setUrl] = useState(item?.url ?? "");
   const [image, setImage] = useState(noData(item?.imageUrl));
+  const initialPrice = item?.priceCents ? formatPrice(item.priceCents) : "";
+  const [price, setPrice] = useState(initialPrice);
+  const priceId = useId();
   // na edição, "Salvar" só habilita com alguma mudança (espaços nas pontas não contam)
   const changed = useHasChanges(
-    { name: item?.name, description: item?.description, url: item?.url, image: noData(item?.imageUrl) },
-    { name, description, url, image },
+    { name: item?.name, description: item?.description, url: item?.url, image: noData(item?.imageUrl), price: initialPrice },
+    { name, description, url, image, price },
   );
 
   return (
@@ -52,6 +57,15 @@ function ItemForm({ item, action, submitLabel }: { item?: Item; action: (fd: For
         <span className="field-label">Descrição</span>
         <textarea className="input resize-none" rows={3} name="description" placeholder="Cor verde, tamanho M, 500 ml" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
       </label>
+      <div className="field">
+        <div className="relative flex items-center gap-1">
+          <label htmlFor={priceId} className="field-label">Valor Estimado</label>
+          <HelpButton label="Valor Estimado">
+            Quanto o produto costuma custar. Ajuda quem vai presentear a comparar preços.
+          </HelpButton>
+        </div>
+        <input id={priceId} className="input" name="price" inputMode="numeric" placeholder="R$ 0,00" value={price} onChange={(e) => setPrice(maskPrice(e.target.value))} />
+      </div>
       <label className="field">
         <span className="field-label">Link da Loja</span>
         <input className="input" name="url" inputMode="url" placeholder="https://loja.com.br/produto" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
@@ -106,6 +120,7 @@ export function EditableItem({ item }: { item: Item }) {
         name={item.name}
         description={item.description}
         imageUrl={item.imageUrl}
+        priceCents={item.priceCents}
         storeUrl={storeDomain(item.url) ? item.url : null}
         action={
           <div className="flex items-center gap-1">

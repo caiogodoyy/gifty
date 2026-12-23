@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalIcon, GiftIcon } from "./Icons";
+import { formatPrice } from "@/lib/price";
 
 /** Cores da faixa e do laço: verde quando a reserva é do visitante, terracota quando é de outra pessoa. */
 const RIBBON = {
@@ -40,6 +41,7 @@ type RowProps = {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  priceCents: number | null;
   id?: string;
   /** Reserva como o visitante a vê; sempre nula na lista do próprio dono (regra de sigilo). */
   reservation?: { tone: "mine" | "other"; label: string } | null;
@@ -62,7 +64,7 @@ type RowProps = {
 };
 
 /** Card de desejo em linha (listas de desejos): imagem, texto e um rodapé com o estado e a ação. O detalhe abre só pelo nome/descrição, e só se o item não estiver reservado. */
-export function WishRow({ id, name, description, imageUrl, storeUrl, reservation, animate, unwrapping, onUnwrapped, onOpen, href, openLabel, status, action }: RowProps) {
+export function WishRow({ id, name, description, imageUrl, priceCents, storeUrl, reservation, animate, unwrapping, onUnwrapped, onOpen, href, openLabel, status, action }: RowProps) {
   const mine = reservation?.tone === "mine";
   const other = reservation?.tone === "other";
   const leaving = unwrapping && !reservation;
@@ -71,6 +73,7 @@ export function WishRow({ id, name, description, imageUrl, storeUrl, reservation
     <>
       <h3 className={`line-clamp-2 break-words text-title-md ${other ? "text-ink-soft" : ""}`}>{name}</h3>
       {description && <p className="line-clamp-2 break-words text-body-sm text-ink-soft">{description}</p>}
+      {priceCents && <p className={`text-label-md ${other ? "text-ink-soft" : ""}`}>{formatPrice(priceCents)}</p>}
     </>
   );
   return (
